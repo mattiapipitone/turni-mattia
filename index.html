@@ -2,1127 +2,1332 @@
 <html lang="it">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Turni Mattia" />
   <meta name="theme-color" content="#0f172a" />
-  <title>Turni Mattia — Dicembre 2026</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <title>Turni Mattia — Gestione Mensile</title>
   <style>
-    /* Impostazioni tipografiche e comportamento app nativa */
-    body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background-color: #f1f5f9;
-      color: #0f172a;
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --primary: #0f172a;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --m2-bg: #dbeafe;
+      --m2-text: #1e40af;
+      --p2-bg: #fef3c7;
+      --p2-text: #92400e;
+      --n2-bg: #e0e7ff;
+      --n2-text: #3730a3;
+      --r-bg: #dcfce7;
+      --r-text: #166534;
+      --warn-bg: #fee2e2;
+      --warn-text: #991b1b;
+      --warn-border: #f87171;
+      --radius: 16px;
+      --shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
-      overscroll-behavior-y: none;
+      margin: 0;
+      padding: 0;
     }
 
-    /* Animazione evidente per l'avviso di possibile prolungamento */
-    @keyframes pulseWarning {
-      0%, 100% {
-        box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.35);
-        transform: scale(1);
-      }
-      50% {
-        box-shadow: 0 0 0 8px rgba(220, 38, 38, 0);
-        transform: scale(1.008);
-      }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: calc(84px + env(safe-area-inset-bottom));
+      line-height: 1.4;
     }
 
-    .alert-prolungamento-animata {
-      animation: pulseWarning 2s infinite;
+    /* Header */
+    .app-header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #fff;
+      padding: calc(14px + env(safe-area-inset-top)) 16px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.15);
     }
 
-    /* Nasconde le scrollbar nelle barre orizzontali pur mantenendo lo scorrimento */
-    .no-scrollbar::-webkit-scrollbar {
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .app-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+    }
+
+    .app-subtitle {
+      font-size: 12px;
+      color: #93c5fd;
+      margin-top: 1px;
+    }
+
+    .month-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 12px;
+      background: rgba(255,255,255,0.12);
+      border-radius: 12px;
+      padding: 6px 10px;
+    }
+
+    .month-btn {
+      background: rgba(255,255,255,0.15);
+      border: none;
+      color: #fff;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      font-size: 18px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .month-label {
+      font-size: 15px;
+      font-weight: 700;
+      text-transform: capitalize;
+    }
+
+    .today-pill {
+      background: #3b82f6;
+      color: #fff;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Container & Views */
+    .container {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    .view {
       display: none;
     }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
+    .view.active {
+      display: block;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Day navigator inside Oggi */
+    .day-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      background: var(--surface-2);
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .day-nav button {
+      background: #fff;
+      border: 1px solid var(--border);
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .day-nav-info {
+      text-align: center;
+    }
+
+    .day-nav-date {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .day-nav-tag {
+      font-size: 11px;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Shift Hero */
+    .shift-hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px;
+      border-radius: 14px;
+      margin-bottom: 12px;
+    }
+
+    .shift-code {
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .shift-desc {
+      font-size: 14px;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+
+    .shift-hours-badge {
+      font-size: 13px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.75);
+    }
+
+    .style-M2 { background: var(--m2-bg); color: var(--m2-text); }
+    .style-P2 { background: var(--p2-bg); color: var(--p2-text); }
+    .style-N2 { background: var(--n2-bg); color: var(--n2-text); }
+    .style-R, .style-RN { background: var(--r-bg); color: var(--r-text); }
+    .style-OTHER { background: #f1f5f9; color: #334155; }
+
+    /* Alert Box */
+    .alert-box {
+      background: var(--warn-bg);
+      border: 1.5px solid var(--warn-border);
+      color: var(--warn-text);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+
+    .alert-box strong {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+
+    .ok-box {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      color: #166534;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    /* Quick Overtime Box inside Day Card */
+    .ot-inline {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .ot-inline-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #92400e;
+    }
+
+    .ot-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ot-btn {
+      background: #f59e0b;
+      color: #fff;
+      border: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .ot-val {
+      min-width: 44px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 14px;
+      color: #78350f;
+    }
+
+    /* Colleagues list */
+    .colleague-chip {
+      display: inline-block;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      margin: 4px 6px 0 0;
+    }
+
+    /* Quick Edit Form */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    select, input, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 14px;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Calendar Grid */
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+    }
+
+    .cal-cell {
+      aspect-ratio: 1 / 1.15;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      padding: 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .cal-cell.empty {
+      background: transparent;
+      border: none;
+      cursor: default;
+    }
+
+    .cal-cell.today {
+      border: 2px solid var(--accent);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+    }
+
+    .cal-num {
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .cal-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 5px;
+      border-radius: 6px;
+      width: 100%;
+      text-align: center;
+    }
+
+    .cal-dot-warn {
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #dc2626;
+    }
+
+    .cal-dot-ot {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #f59e0b;
+    }
+
+    /* Summary & Salary */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .stat-lbl {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .salary-highlight {
+      background: linear-gradient(135deg, #065f46 0%, #047857 100%);
+      color: #fff;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .salary-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      padding: 4px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.15);
+    }
+
+    .salary-row:last-child {
+      border-bottom: none;
+      padding-top: 8px;
+      margin-top: 4px;
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .risk-list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 8px;
+    }
+
+    .risk-list-item:last-child {
+      border-bottom: none;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
+      z-index: 40;
+    }
+
+    .nav-item {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .nav-item.active {
+      color: var(--accent);
+    }
+
+    .nav-icon {
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 85px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+      z-index: 60;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
     }
   </style>
 </head>
-<body class="min-h-screen bg-slate-100 text-slate-900 selection:bg-blue-600 selection:text-white">
-  <!-- Contenitore principale centrato in stile app mobile -->
-  <div id="app" class="mx-auto flex min-h-screen w-full max-w-md flex-col bg-slate-50 shadow-2xl sm:my-4 sm:min-h-[820px] sm:rounded-3xl sm:border sm:border-slate-200 overflow-hidden relative">
+<body>
 
-    <!-- Barra superiore fissa stile app nativa -->
-    <header class="sticky top-0 z-30 bg-slate-900 text-white px-4 pt-4 pb-3 shadow-md">
-      <div class="flex items-center justify-between gap-2">
-        <div class="min-w-0">
-          <div class="flex items-center gap-2">
-            <span class="inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400"></span>
-            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-300">
-              Mattia Pipitone • Reparto
-            </span>
-          </div>
-          <h1 class="truncate text-lg font-extrabold tracking-tight text-white">
-            Turni Mattia — Dicembre 2026
-          </h1>
-        </div>
-
-        <!-- Pulsante rapido per tornare al giorno reale del dispositivo -->
-        <button
-          id="btnGoToday"
-          type="button"
-          class="shrink-0 rounded-xl bg-blue-600 px-3 py-2 text-xs font-bold text-white shadow hover:bg-blue-500 active:scale-95 transition"
-          title="Vai al giorno del calendario collegato al dispositivo"
-        >
-          Oggi
-        </button>
+  <header class="app-header">
+    <div class="header-top">
+      <div>
+        <div class="app-title">Turni Mattia Pipitone</div>
+        <div class="app-subtitle" id="headerTodayStr">Caricamento data...</div>
       </div>
-
-      <!-- Barra di ispezione rapida giorno 1-31 + info data reale dispositivo -->
-      <div class="mt-3 flex items-center justify-between gap-2 rounded-2xl bg-slate-800/90 px-3 py-2 text-xs">
-        <div id="deviceClockInfo" class="truncate text-slate-300 font-medium">
-          Rilevamento data...
-        </div>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button
-            id="btnPrevDay"
-            type="button"
-            aria-label="Giorno precedente"
-            class="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-700 text-white font-bold hover:bg-slate-600 active:scale-95 transition"
-          >
-            ‹
-          </button>
-          <select
-            id="daySelector"
-            aria-label="Seleziona giorno da 1 a 31"
-            class="rounded-lg bg-slate-950 border border-slate-700 px-2 py-1 text-xs font-bold text-amber-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
-          ></select>
-          <button
-            id="btnNextDay"
-            type="button"
-            aria-label="Giorno successivo"
-            class="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-700 text-white font-bold hover:bg-slate-600 active:scale-95 transition"
-          >
-            ›
-          </button>
-        </div>
-      </div>
-    </header>
-
-    <!-- Area centrale dinamica dove vengono renderizzate le viste -->
-    <main id="mainContent" class="flex-1 overflow-y-auto px-4 pt-4 pb-24 space-y-4"></main>
-
-    <!-- Toast / Messaggio di conferma non bloccante -->
-    <div
-      id="toastBanner"
-      class="pointer-events-none fixed bottom-20 left-1/2 z-40 -translate-x-1/2 transform opacity-0 transition-all duration-300 w-[90%] max-w-sm"
-    >
-      <div id="toastInner" class="rounded-2xl bg-slate-900 px-4 py-3 text-center text-xs font-semibold text-white shadow-xl border border-slate-700"></div>
+      <button class="today-pill" onclick="jumpToRealToday()">Oggi</button>
     </div>
+    <div class="month-bar">
+      <button class="month-btn" onclick="changeMonth(-1)" aria-label="Mese precedente">‹</button>
+      <div class="month-label" id="currentMonthLabel">Dicembre 2026</div>
+      <button class="month-btn" onclick="changeMonth(1)" aria-label="Mese successivo">›</button>
+    </div>
+  </header>
 
-    <!-- Barra di navigazione inferiore fissa stile app mobile -->
-    <nav
-      aria-label="Navigazione principale"
-      class="fixed bottom-0 left-1/2 z-30 flex w-full max-w-md -translate-x-1/2 items-center justify-around border-t border-slate-200 bg-white/95 backdrop-blur px-2 py-2 shadow-[0_-4px_20px_rgba(15,23,42,0.08)] sm:rounded-b-3xl"
-    >
-      <button
-        id="navToday"
-        type="button"
-        class="nav-btn flex flex-1 flex-col items-center justify-center gap-1 rounded-2xl py-2 px-2 text-xs font-bold transition active:scale-95"
-      >
-        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-        </svg>
-        <span>Oggi</span>
-      </button>
+  <main class="container">
+    <!-- TAB 1: OGGI / DETTAGLIO GIORNO -->
+    <section id="view-oggi" class="view active">
+      <div class="day-nav">
+        <button onclick="changeDay(-1)" aria-label="Giorno precedente">‹</button>
+        <div class="day-nav-info">
+          <div class="day-nav-date" id="selectedDateFull">—</div>
+          <div class="day-nav-tag" id="selectedDateTag">Giorno selezionato</div>
+        </div>
+        <button onclick="changeDay(1)" aria-label="Giorno successivo">›</button>
+      </div>
 
-      <button
-        id="navCalendar"
-        type="button"
-        class="nav-btn flex flex-1 flex-col items-center justify-center gap-1 rounded-2xl py-2 px-2 text-xs font-bold transition active:scale-95"
-      >
-        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
-        </svg>
-        <span>Calendario</span>
-      </button>
+      <div class="card">
+        <div id="shiftHeroBox" class="shift-hero style-OTHER">
+          <div>
+            <div class="shift-code" id="heroCode">—</div>
+            <div class="shift-desc" id="heroDesc">Nessun turno</div>
+          </div>
+          <div class="shift-hours-badge" id="heroHours">0 ore</div>
+        </div>
 
-      <button
-        id="navSummary"
-        type="button"
-        class="nav-btn flex flex-1 flex-col items-center justify-center gap-1 rounded-2xl py-2 px-2 text-xs font-bold transition active:scale-95"
-      >
-        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-        </svg>
-        <span>Riepilogo</span>
-      </button>
-    </nav>
-  </div>
+        <div id="prolungamentoBox"></div>
+
+        <!-- Straordinario rapido per il giorno -->
+        <div class="ot-inline">
+          <div>
+            <div class="ot-inline-label">⏱️ Straordinario / Prolungamento</div>
+            <div style="font-size:11px; color:#92400e;">Aggiungi ore extra fatte oggi</div>
+          </div>
+          <div class="ot-controls">
+            <button class="ot-btn" onclick="adjustOvertime(-0.5)">−</button>
+            <div class="ot-val" id="dayOtDisplay">0 h</div>
+            <button class="ot-btn" onclick="adjustOvertime(0.5)">+</button>
+          </div>
+        </div>
+
+        <div class="card-title">
+          <span>👥 Colleghi in turno con te</span>
+          <span id="p2CountBadge" style="font-size:11px; color:#2563eb;"></span>
+        </div>
+        <div id="colleaguesList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">✏️ Modifica turno di questo giorno</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="editShiftSelect">Turno</label>
+            <select id="editShiftSelect">
+              <option value="">— Vuoto —</option>
+              <option value="M2">M2 (07:00 - 13:00)</option>
+              <option value="P2">P2 (13:00 - 19:00)</option>
+              <option value="N2">N2 (19:00 - 07:00)</option>
+              <option value="R">R (Riposo)</option>
+              <option value="RN">RN (Riposo Notte)</option>
+              <option value="F">F (Ferie)</option>
+              <option value="104">104 (Permesso 104)</option>
+              <option value="MAL">MAL (Malattia)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="editP2Input">Inf. Pomeriggio (P2)</label>
+            <input type="number" id="editP2Input" min="0" max="15" value="4" />
+          </div>
+          <div class="form-group full">
+            <label for="editColleaguesInput">Colleghi in turno (separati da virgola)</label>
+            <input type="text" id="editColleaguesInput" placeholder="Es. Galluzzo Aldo, Canale Giovanni" />
+          </div>
+        </div>
+        <button class="btn-primary" onclick="saveCurrentDayEdits()">Salva modifiche giorno</button>
+      </div>
+    </section>
+
+    <!-- TAB 2: CALENDARIO MENSILE -->
+    <section id="view-calendario" class="view">
+      <div class="card">
+        <div class="card-title">
+          <span>📅 Griglia Mensile</span>
+          <span style="font-size:11px; font-weight:500;">Tocca un giorno per i dettagli</span>
+        </div>
+        <div class="cal-weekdays">
+          <div>Lun</div><div>Mar</div><div>Mer</div><div>Gio</div><div>Ven</div><div>Sab</div><div>Dom</div>
+        </div>
+        <div class="cal-grid" id="calendarGrid"></div>
+        <div style="margin-top:12px; display:flex; gap:12px; flex-wrap:wrap; font-size:11px; color:var(--text-muted);">
+          <span>🔴 Rischio prolungamento</span>
+          <span>🟠 Straordinario inserito</span>
+          <span>🔵 Giorno attuale</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: RIEPILOGO & STIPENDIO -->
+    <section id="view-riepilogo" class="view">
+      <div class="card">
+        <div class="card-title">📊 Ore del Mese (<span id="summaryMonthName">Dicembre 2026</span>)</div>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-val" id="statOrdHours">0 h</div>
+            <div class="stat-lbl">Ore Ordinarie</div>
+          </div>
+          <div class="stat-box" style="background:#fffbeb; border-color:#fde68a;">
+            <div class="stat-val" id="statOtHours" style="color:#b45309;">0 h</div>
+            <div class="stat-lbl">Straordinari</div>
+          </div>
+          <div class="stat-box" style="background:#eff6ff; border-color:#bfdbfe;">
+            <div class="stat-val" id="statTotHours" style="color:#1d4ed8;">0 h</div>
+            <div class="stat-lbl">Totale Ore</div>
+          </div>
+        </div>
+        <div class="stats-grid" style="margin-bottom:0;">
+          <div class="stat-box">
+            <div class="stat-val" id="statM2">0</div>
+            <div class="stat-lbl">Mattine (M2)</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="statP2">0</div>
+            <div class="stat-lbl">Pomeriggi (P2)</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="statN2R">0 / 0</div>
+            <div class="stat-lbl">Notti / Riposi</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Calcolo Stipendio -->
+      <div class="card">
+        <div class="card-title">💶 Stima Stipendio Mensile</div>
+        <div class="salary-highlight">
+          <div class="salary-row">
+            <span>Base / Ore ordinarie:</span>
+            <span id="salBaseDisplay">€ 0,00</span>
+          </div>
+          <div class="salary-row">
+            <span>Straordinari (<span id="salOtHrsLbl">0</span> h):</span>
+            <span id="salOtDisplay">€ 0,00</span>
+          </div>
+          <div class="salary-row">
+            <span>Indennità notti/festivi:</span>
+            <span id="salBonusDisplay">€ 0,00</span>
+          </div>
+          <div class="salary-row">
+            <span>Totale Stimato:</span>
+            <span id="salTotalDisplay">€ 0,00</span>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="calcMode">Modalità calcolo base</label>
+            <select id="calcMode" onchange="saveSalarySettings()">
+              <option value="hourly">A tariffa oraria (€/ora)</option>
+              <option value="fixed">Stipendio base fisso + extra</option>
+            </select>
+          </div>
+          <div class="form-group" id="baseValueGroup">
+            <label for="baseRateInput" id="baseRateLabel">Tariffa ordinaria (€/h)</label>
+            <input type="number" id="baseRateInput" step="0.5" value="14.50" onchange="saveSalarySettings()" />
+          </div>
+          <div class="form-group">
+            <label for="otRateInput">Tariffa straordinario (€/h)</label>
+            <input type="number" id="otRateInput" step="0.5" value="18.00" onchange="saveSalarySettings()" />
+          </div>
+          <div class="form-group">
+            <label for="nightBonusInput">Extra per ogni Notte (€)</label>
+            <input type="number" id="nightBonusInput" step="1" value="25.00" onchange="saveSalarySettings()" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Giorni con prolungamento / straordinari -->
+      <div class="card">
+        <div class="card-title">⚠️ Prolungamenti & Straordinari del Mese</div>
+        <div id="overtimeListContainer" style="font-size:13px;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: GESTIONE MESI / CARICA TURNI -->
+    <section id="view-gestione" class="view">
+      <div class="card">
+        <div class="card-title">➕ Carica Turni di un Nuovo Mese</div>
+        <p style="font-size:13px; color:var(--text-muted); margin-bottom:10px;">
+          Scegli il mese e l'anno, poi incolla la sequenza dei tuoi turni separati da spazio, virgola o a capo (es. <code>M2 P2 N2 RN R M2...</code> dal giorno 1 a fine mese).
+        </p>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="importMonth">Mese</label>
+            <select id="importMonth">
+              <option value="0">Gennaio</option>
+              <option value="1">Febbraio</option>
+              <option value="2">Marzo</option>
+              <option value="3">Aprile</option>
+              <option value="4">Maggio</option>
+              <option value="5">Giugno</option>
+              <option value="6">Luglio</option>
+              <option value="7">Agosto</option>
+              <option value="8">Settembre</option>
+              <option value="9">Ottobre</option>
+              <option value="10">Novembre</option>
+              <option value="11">Dicembre</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="importYear">Anno</label>
+            <input type="number" id="importYear" value="2027" min="2025" max="2035" />
+          </div>
+          <div class="form-group full">
+            <label for="bulkShiftsInput">Sequenza turni (dal giorno 1 in poi — usa "-" per giorni vuoti)</label>
+            <textarea id="bulkShiftsInput" rows="4" placeholder="Es: M2, M2, P2, N2, RN, R, M2, P2..."></textarea>
+          </div>
+          <div class="form-group full">
+            <label for="bulkP2Input">Opzionale: N° infermieri pomeriggio per ogni giorno (es. 4, 4, 3, 3...)</label>
+            <input type="text" id="bulkP2Input" placeholder="Lascia vuoto per impostare 4 di default" />
+          </div>
+        </div>
+        <button class="btn-primary" onclick="importBulkMonth()">Carica e apri il mese</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">💾 Backup e Ripristino Dati</div>
+        <p style="font-size:13px; color:var(--text-muted); margin-bottom:10px;">
+          Tutti i mesi aggiunti, gli straordinari e le impostazioni stipendio restano salvati sul telefono. Puoi anche esportare o ricaricare un backup.
+        </p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn-secondary" style="flex:1;" onclick="exportBackupJSON()">Esporta Backup</button>
+          <button class="btn-secondary" style="flex:1; color:#dc2626;" onclick="resetAllData()">Ripristina Dic 2026</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-tab="oggi" onclick="switchTab('oggi')">
+      <span class="nav-icon">📋</span>
+      <span>Oggi</span>
+    </button>
+    <button class="nav-item" data-tab="calendario" onclick="switchTab('calendario')">
+      <span class="nav-icon">📅</span>
+      <span>Calendario</span>
+    </button>
+    <button class="nav-item" data-tab="riepilogo" onclick="switchTab('riepilogo')">
+      <span class="nav-icon">💶</span>
+      <span>Riepilogo</span>
+    </button>
+    <button class="nav-item" data-tab="gestione" onclick="switchTab('gestione')">
+      <span class="nav-icon">⚙️</span>
+      <span>Mesi</span>
+    </button>
+  </nav>
+
+  <div id="toast" class="toast">Salvato!</div>
 
   <script>
-    /**
-     * =========================================================================
-     * 1. DATI INIZIALI AGGIORNATI DI DICEMBRE 2026 (MATTIA PIPITONE & REPARTO)
-     * =========================================================================
-     * Ogni oggetto rappresenta un giorno di Dicembre 2026 (1..31).
-     * - day: numero giorno (1..31)
-     * - weekdayShort: giorno della settimana abbreviato (Lun, Mar, Mer, Gio, Ven, Sab, Dom)
-     * - weekdayFull: nome completo del giorno della settimana
-     * - turno: sigla turno di Mattia Pipitone ('M2', 'P2', 'N2', 'R', 'RN', 'MAL', '104', 'FS', 'FSG', 'F', '')
-     * - p2Count: numero di infermieri al pomeriggio (riga "Verifica 2 Pomeriggio")
-     * - colleagues: array di colleghi con la stessa sigla di Mattia in quel giorno
-     */
-    const INITIAL_DECEMBER_2026 = [
-      { day: 1,  weekdayShort: 'Mar', weekdayFull: 'Martedì',   turno: '',   p2Count: 3, colleagues: [] },
-      { day: 2,  weekdayShort: 'Mer', weekdayFull: 'Mercoledì', turno: '',   p2Count: 3, colleagues: [] },
-      { day: 3,  weekdayShort: 'Gio', weekdayFull: 'Giovedì',   turno: 'M2', p2Count: 4, colleagues: ['GALLUZZO ALDO', 'MUSCARELLA TERESA', 'CANALE GIOVANNI'] },
-      { day: 4,  weekdayShort: 'Ven', weekdayFull: 'Venerdì',   turno: 'M2', p2Count: 4, colleagues: ['GALLUZZO ALDO', 'PICONE VIRGINIA', 'ONORATO PIETRO'] },
-      { day: 5,  weekdayShort: 'Sab', weekdayFull: 'Sabato',    turno: 'M2', p2Count: 4, colleagues: ['GRAMMAUTA GIOVANNI', 'MAZZARELLA LEONARDO', 'PICONE VIRGINIA'] },
-      { day: 6,  weekdayShort: 'Dom', weekdayFull: 'Domenica',  turno: 'R',  p2Count: 3, colleagues: [] },
-      { day: 7,  weekdayShort: 'Lun', weekdayFull: 'Lunedì',    turno: '',   p2Count: 3, colleagues: [] },
-      { day: 8,  weekdayShort: 'Mar', weekdayFull: 'Martedì',   turno: '',   p2Count: 3, colleagues: [] },
-      { day: 9,  weekdayShort: 'Mer', weekdayFull: 'Mercoledì', turno: '',   p2Count: 3, colleagues: [] },
-      { day: 10, weekdayShort: 'Gio', weekdayFull: 'Giovedì',   turno: 'P2', p2Count: 4, colleagues: ['GAGLIANO MARTINA', 'AMICO FRANCESCA', 'SCALISI SOFIA'] },
-      { day: 11, weekdayShort: 'Ven', weekdayFull: 'Venerdì',   turno: 'M2', p2Count: 4, colleagues: ['GAGLIANO MARTINA', 'AMICO FRANCESCA', 'SCALISI SOFIA'] },
-      { day: 12, weekdayShort: 'Sab', weekdayFull: 'Sabato',    turno: 'R',  p2Count: 3, colleagues: [] },
-      { day: 13, weekdayShort: 'Dom', weekdayFull: 'Domenica',  turno: 'M2', p2Count: 3, colleagues: ['CANALE GIOVANNI', 'MILICI LORENZO', 'PILATO PIERA'] },
-      { day: 14, weekdayShort: 'Lun', weekdayFull: 'Lunedì',    turno: 'M2', p2Count: 3, colleagues: ['GALLUZZO ALDO', 'MUSCARELLA TERESA', 'SEMILIA DIEGO'] },
-      { day: 15, weekdayShort: 'Mar', weekdayFull: 'Martedì',   turno: 'P2', p2Count: 3, colleagues: ['ADELFIO MARIA', 'GAGLIANO MARTINA'] },
-      { day: 16, weekdayShort: 'Mer', weekdayFull: 'Mercoledì', turno: 'M2', p2Count: 3, colleagues: ['ADELFIO MARIA', 'GAGLIANO MARTINA', 'ONORATO PIETRO'] },
-      { day: 17, weekdayShort: 'Gio', weekdayFull: 'Giovedì',   turno: 'P2', p2Count: 3, colleagues: ['CANALE GIOVANNI', 'MILICI LORENZO'] },
-      { day: 18, weekdayShort: 'Ven', weekdayFull: 'Venerdì',   turno: 'M2', p2Count: 4, colleagues: ['CANALE GIOVANNI', 'MILICI LORENZO', 'DE LUCA GABRIELE'] },
-      { day: 19, weekdayShort: 'Sab', weekdayFull: 'Sabato',    turno: 'M2', p2Count: 3, colleagues: ['GALLUZZO ALDO', 'MUSCARELLA TERESA', 'SEMILIA DIEGO'] },
-      { day: 20, weekdayShort: 'Dom', weekdayFull: 'Domenica',  turno: 'R',  p2Count: 2, colleagues: [] },
-      { day: 21, weekdayShort: 'Lun', weekdayFull: 'Lunedì',    turno: 'M2', p2Count: 3, colleagues: ['GAGLIANO MARTINA', 'AMICO FRANCESCA'] },
-      { day: 22, weekdayShort: 'Mar', weekdayFull: 'Martedì',   turno: 'M2', p2Count: 3, colleagues: ['ADELFIO MARIA', 'MANCUSO SALVATORE', 'DE LUCA GABRIELE'] },
-      { day: 23, weekdayShort: 'Mer', weekdayFull: 'Mercoledì', turno: 'M2', p2Count: 4, colleagues: ['CANALE GIOVANNI', 'MILICI LORENZO', 'PILATO PIERA'] },
-      { day: 24, weekdayShort: 'Gio', weekdayFull: 'Giovedì',   turno: '',   p2Count: 0, colleagues: [] },
-      { day: 25, weekdayShort: 'Ven', weekdayFull: 'Venerdì',   turno: '',   p2Count: 0, colleagues: [] },
-      { day: 26, weekdayShort: 'Sab', weekdayFull: 'Sabato',    turno: '',   p2Count: 0, colleagues: [] },
-      { day: 27, weekdayShort: 'Dom', weekdayFull: 'Domenica',  turno: '',   p2Count: 0, colleagues: [] },
-      { day: 28, weekdayShort: 'Lun', weekdayFull: 'Lunedì',    turno: '',   p2Count: 0, colleagues: [] },
-      { day: 29, weekdayShort: 'Mar', weekdayFull: 'Martedì',   turno: '',   p2Count: 0, colleagues: [] },
-      { day: 30, weekdayShort: 'Mer', weekdayFull: 'Mercoledì', turno: '',   p2Count: 0, colleagues: [] },
-      { day: 31, weekdayShort: 'Gio', weekdayFull: 'Giovedì',   turno: '',   p2Count: 0, colleagues: [] }
+    const STORAGE_KEY = "turni_mattia_app_v2";
+    const SALARY_KEY = "turni_mattia_salary_v2";
+
+    const MONTH_NAMES = [
+      "Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno",
+      "Luglio", "Agosto", "Settembre", "Ottobre", "Novembre", "Dicembre"
     ];
 
-    // Chiave localStorage per salvare eventuali modifiche manuali effettuate dall'utente
-    const STORAGE_KEY = 'turni_mattia_dicembre_2026_v1';
+    const DOW_NAMES = ["Domenica", "Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato"];
 
-    // Catalogo decodifica sigle turni
     const SHIFT_META = {
-      M2: {
-        code: 'M2',
-        label: 'Mattina',
-        time: '07:00 - 13:00',
-        hours: 6,
-        isWorking: true,
-        badgeClass: 'bg-amber-100 text-amber-900 border-amber-300',
-        pillClass: 'bg-amber-100 text-amber-900',
-        accentDot: 'bg-amber-500'
-      },
-      P2: {
-        code: 'P2',
-        label: 'Pomeriggio',
-        time: '13:00 - 19:00',
-        hours: 6,
-        isWorking: true,
-        badgeClass: 'bg-sky-100 text-sky-900 border-sky-300',
-        pillClass: 'bg-sky-100 text-sky-900',
-        accentDot: 'bg-sky-500'
-      },
-      N2: {
-        code: 'N2',
-        label: 'Notte',
-        time: '19:00 - 07:00',
-        hours: 12,
-        isWorking: true,
-        badgeClass: 'bg-indigo-100 text-indigo-900 border-indigo-300',
-        pillClass: 'bg-indigo-100 text-indigo-900',
-        accentDot: 'bg-indigo-500'
-      },
-      R: {
-        code: 'R',
-        label: 'Riposo',
-        time: 'Giorno libero',
-        hours: 0,
-        isWorking: false,
-        badgeClass: 'bg-emerald-100 text-emerald-900 border-emerald-300',
-        pillClass: 'bg-emerald-100 text-emerald-900',
-        accentDot: 'bg-emerald-500'
-      },
-      RN: {
-        code: 'RN',
-        label: 'Riposo Notte',
-        time: 'Post-notte / Riposo',
-        hours: 0,
-        isWorking: false,
-        badgeClass: 'bg-teal-100 text-teal-900 border-teal-300',
-        pillClass: 'bg-teal-100 text-teal-900',
-        accentDot: 'bg-teal-500'
-      },
-      MAL: {
-        code: 'MAL',
-        label: 'Malattia',
-        time: 'Assenza',
-        hours: 0,
-        isWorking: false,
-        badgeClass: 'bg-rose-100 text-rose-900 border-rose-300',
-        pillClass: 'bg-rose-100 text-rose-900',
-        accentDot: 'bg-rose-500'
-      },
-      '104': {
-        code: '104',
-        label: 'Legge 104',
-        time: 'Permesso retribuito',
-        hours: 0,
-        isWorking: false,
-        badgeClass: 'bg-red-100 text-red-900 border-red-300',
-        pillClass: 'bg-red-100 text-red-900',
-        accentDot: 'bg-red-600'
-      },
-      FS: {
-        code: 'FS',
-        label: 'Ferie',
-        time: 'Assenza per ferie',
-        hours: 0,
-        isWorking: false,
-        badgeClass: 'bg-purple-100 text-purple-900 border-purple-300',
-        pillClass: 'bg-purple-100 text-purple-900',
-        accentDot: 'bg-purple-500'
-      },
-      FSG: {
-        code: 'FSG',
-        label: 'Ferie',
-        time: 'Assenza per ferie',
-        hours: 0,
-        isWorking: false,
-        badgeClass: 'bg-purple-100 text-purple-900 border-purple-300',
-        pillClass: 'bg-purple-100 text-purple-900',
-        accentDot: 'bg-purple-500'
-      },
-      F: {
-        code: 'F',
-        label: 'Ferie',
-        time: 'Assenza per ferie',
-        hours: 0,
-        isWorking: false,
-        badgeClass: 'bg-purple-100 text-purple-900 border-purple-300',
-        pillClass: 'bg-purple-100 text-purple-900',
-        accentDot: 'bg-purple-500'
-      },
-      '': {
-        code: '—',
-        label: 'Non assegnato',
-        time: 'Turno non ancora inserito',
-        hours: 0,
-        isWorking: false,
-        badgeClass: 'bg-slate-100 text-slate-600 border-slate-300',
-        pillClass: 'bg-slate-100 text-slate-500',
-        accentDot: 'bg-slate-400'
+      "M2": { label: "Mattina (07:00 - 13:00)", hours: 6, style: "style-M2" },
+      "P2": { label: "Pomeriggio (13:00 - 19:00)", hours: 6, style: "style-P2" },
+      "N2": { label: "Notte (19:00 - 07:00)", hours: 12, style: "style-N2" },
+      "R":  { label: "Riposo", hours: 0, style: "style-R" },
+      "RN": { label: "Riposo Smonto Notte", hours: 0, style: "style-RN" },
+      "F":  { label: "Ferie", hours: 0, style: "style-R" },
+      "104":{ label: "Permesso Legge 104", hours: 0, style: "style-OTHER" },
+      "MAL":{ label: "Malattia", hours: 0, style: "style-OTHER" },
+      "":   { label: "Nessun turno assegnato", hours: 0, style: "style-OTHER" }
+    };
+
+    const INITIAL_DEC_2026 = {
+      "2026-12": {
+        year: 2026,
+        month: 11,
+        days: {
+          1: { shift: "", colleagues: [], p2Count: 3, overtime: 0 },
+          2: { shift: "", colleagues: [], p2Count: 3, overtime: 0 },
+          3: { shift: "M2", colleagues: ["GALLUZZO ALDO", "MUSCARELLA TERESA", "CANALE GIOVANNI"], p2Count: 4, overtime: 0 },
+          4: { shift: "M2", colleagues: ["GALLUZZO ALDO", "PICONE VIRGINIA", "ONORATO PIETRO"], p2Count: 4, overtime: 0 },
+          5: { shift: "M2", colleagues: ["GRAMMAUTA GIOVANNI", "MAZZARELLA LEONARDO", "PICONE VIRGINIA"], p2Count: 4, overtime: 0 },
+          6: { shift: "R", colleagues: [], p2Count: 3, overtime: 0 },
+          7: { shift: "", colleagues: [], p2Count: 3, overtime: 0 },
+          8: { shift: "", colleagues: [], p2Count: 3, overtime: 0 },
+          9: { shift: "", colleagues: [], p2Count: 3, overtime: 0 },
+          10: { shift: "P2", colleagues: ["GAGLIANO MARTINA", "AMICO FRANCESCA", "SCALISI SOFIA"], p2Count: 4, overtime: 0 },
+          11: { shift: "M2", colleagues: ["GAGLIANO MARTINA", "AMICO FRANCESCA", "SCALISI SOFIA"], p2Count: 4, overtime: 0 },
+          12: { shift: "R", colleagues: [], p2Count: 3, overtime: 0 },
+          13: { shift: "M2", colleagues: ["CANALE GIOVANNI", "MILICI LORENZO", "PILATO PIERA"], p2Count: 3, overtime: 0 },
+          14: { shift: "M2", colleagues: ["GALLUZZO ALDO", "MUSCARELLA TERESA", "SEMILIA DIEGO"], p2Count: 3, overtime: 0 },
+          15: { shift: "P2", colleagues: ["ADELFIO MARIA", "GAGLIANO MARTINA"], p2Count: 3, overtime: 0 },
+          16: { shift: "M2", colleagues: ["ADELFIO MARIA", "GAGLIANO MARTINA", "ONORATO PIETRO"], p2Count: 3, overtime: 0 },
+          17: { shift: "P2", colleagues: ["CANALE GIOVANNI", "MILICI LORENZO"], p2Count: 3, overtime: 0 },
+          18: { shift: "M2", colleagues: ["CANALE GIOVANNI", "MILICI LORENZO", "DE LUCA GABRIELE"], p2Count: 4, overtime: 0 },
+          19: { shift: "M2", colleagues: ["GALLUZZO ALDO", "MUSCARELLA TERESA", "SEMILIA DIEGO"], p2Count: 3, overtime: 0 },
+          20: { shift: "R", colleagues: [], p2Count: 2, overtime: 0 },
+          21: { shift: "M2", colleagues: ["GAGLIANO MARTINA", "AMICO FRANCESCA"], p2Count: 3, overtime: 0 },
+          22: { shift: "M2", colleagues: ["ADELFIO MARIA", "MANCUSO SALVATORE", "DE LUCA GABRIELE"], p2Count: 3, overtime: 0 },
+          23: { shift: "M2", colleagues: ["CANALE GIOVANNI", "MILICI LORENZO", "PILATO PIERA"], p2Count: 4, overtime: 0 },
+          24: { shift: "", colleagues: [], p2Count: 4, overtime: 0 },
+          25: { shift: "", colleagues: [], p2Count: 4, overtime: 0 },
+          26: { shift: "", colleagues: [], p2Count: 4, overtime: 0 },
+          27: { shift: "", colleagues: [], p2Count: 4, overtime: 0 },
+          28: { shift: "", colleagues: [], p2Count: 4, overtime: 0 },
+          29: { shift: "", colleagues: [], p2Count: 4, overtime: 0 },
+          30: { shift: "", colleagues: [], p2Count: 4, overtime: 0 },
+          31: { shift: "", colleagues: [], p2Count: 4, overtime: 0 }
+        }
       }
     };
 
-    // =========================================================================
-    // 2. STATO APPLICATIVO E RILEVAMENTO DATA REALE DEL DISPOSITIVO
-    // =========================================================================
-    function getDeviceDateInfo() {
+    let appData = loadAppData();
+    let salarySettings = loadSalarySettings();
+
+    const realNow = new Date();
+    let viewYear = realNow.getFullYear();
+    let viewMonth = realNow.getMonth();
+    let selectedDay = realNow.getDate();
+
+    if (!appData[getMonthKey(viewYear, viewMonth)] && viewYear < 2026) {
+      viewYear = 2026;
+      viewMonth = 11;
+      selectedDay = 1;
+    }
+
+    function loadAppData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(INITIAL_DEC_2026));
+    }
+
+    function saveAppData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+    }
+
+    function loadSalarySettings() {
+      try {
+        const raw = localStorage.getItem(SALARY_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return {
+        mode: "hourly",
+        baseRate: 14.50,
+        otRate: 18.00,
+        nightBonus: 25.00
+      };
+    }
+
+    function saveSalarySettings() {
+      salarySettings.mode = document.getElementById("calcMode").value;
+      salarySettings.baseRate = parseFloat(document.getElementById("baseRateInput").value) || 0;
+      salarySettings.otRate = parseFloat(document.getElementById("otRateInput").value) || 0;
+      salarySettings.nightBonus = parseFloat(document.getElementById("nightBonusInput").value) || 0;
+      localStorage.setItem(SALARY_KEY, JSON.stringify(salarySettings));
+      updateBaseLabel();
+      renderSummary();
+      showToast("Tariffe stipendio aggiornate");
+    }
+
+    function updateBaseLabel() {
+      const lbl = document.getElementById("baseRateLabel");
+      lbl.textContent = salarySettings.mode === "hourly"
+        ? "Tariffa ordinaria (€/h)"
+        : "Stipendio base fisso (€)";
+    }
+
+    function getMonthKey(y, m) {
+      return `${y}-${String(m + 1).padStart(2, "0")}`;
+    }
+
+    function daysInMonth(y, m) {
+      return new Date(y, m + 1, 0).getDate();
+    }
+
+    function ensureMonthExists(y, m) {
+      const key = getMonthKey(y, m);
+      if (!appData[key]) {
+        const totalD = daysInMonth(y, m);
+        const daysObj = {};
+        for (let d = 1; d <= totalD; d++) {
+          daysObj[d] = { shift: "", colleagues: [], p2Count: 4, overtime: 0 };
+        }
+        appData[key] = { year: y, month: m, days: daysObj };
+      }
+      return appData[key];
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2000);
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active"));
+      document.getElementById("view-" + tabName).classList.add("active");
+      document.querySelector(`.nav-item[data-tab="${tabName}"]`).classList.add("active");
+      if (tabName === "calendario") renderCalendar();
+      if (tabName === "riepilogo") renderSummary();
+    }
+
+    function changeMonth(delta) {
+      viewMonth += delta;
+      if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+      if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+      const maxD = daysInMonth(viewYear, viewMonth);
+      if (selectedDay > maxD) selectedDay = 1;
+      renderAll();
+    }
+
+    function changeDay(delta) {
+      const maxD = daysInMonth(viewYear, viewMonth);
+      selectedDay += delta;
+      if (selectedDay > maxD) {
+        selectedDay = 1;
+        changeMonth(1);
+        return;
+      }
+      if (selectedDay < 1) {
+        changeMonth(-1);
+        selectedDay = daysInMonth(viewYear, viewMonth);
+        renderAll();
+        return;
+      }
+      renderDayView();
+    }
+
+    function jumpToRealToday() {
       const now = new Date();
-      const year = now.getFullYear();
-      const month = now.getMonth(); // 0-indexed (11 = Dicembre)
-      const dayOfMonth = now.getDate(); // 1..31
-      const isExactDecember2026 = year === 2026 && month === 11;
-      const mappedDay = Math.min(Math.max(dayOfMonth, 1), 31);
-
-      const formattedNow = now.toLocaleDateString('it-IT', {
-        weekday: 'short',
-        day: '2-digit',
-        month: 'short',
-        year: 'numeric'
-      });
-
-      return {
-        now,
-        year,
-        month,
-        dayOfMonth,
-        mappedDay,
-        isExactDecember2026,
-        formattedNow
-      };
+      viewYear = now.getFullYear();
+      viewMonth = now.getMonth();
+      selectedDay = now.getDate();
+      renderAll();
+      switchTab("oggi");
     }
 
-    function loadScheduleData() {
-      try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          if (Array.isArray(parsed) && parsed.length === 31) {
-            return parsed;
-          }
-        }
-      } catch (err) {
-        console.warn('Impossibile leggere localStorage, uso dati predefiniti:', err);
-      }
-      return JSON.parse(JSON.stringify(INITIAL_DECEMBER_2026));
+    function renderAll() {
+      const now = new Date();
+      document.getElementById("headerTodayStr").textContent =
+        `Oggi: ${DOW_NAMES[now.getDay()]} ${now.getDate()} ${MONTH_NAMES[now.getMonth()]} ${now.getFullYear()}`;
+      document.getElementById("currentMonthLabel").textContent = `${MONTH_NAMES[viewMonth]} ${viewYear}`;
+      renderDayView();
+      renderCalendar();
+      renderSummary();
     }
 
-    function saveScheduleData() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.schedule));
-      } catch (err) {
-        console.warn('Impossibile salvare su localStorage:', err);
-      }
-    }
+    function renderDayView() {
+      const mData = ensureMonthExists(viewYear, viewMonth);
+      const dData = mData.days[selectedDay] || { shift: "", colleagues: [], p2Count: 4, overtime: 0 };
+      const dateObj = new Date(viewYear, viewMonth, selectedDay);
+      const dowName = DOW_NAMES[dateObj.getDay()];
 
-    const deviceInfo = getDeviceDateInfo();
+      document.getElementById("selectedDateFull").textContent =
+        `${dowName} ${selectedDay} ${MONTH_NAMES[viewMonth]}`;
 
-    const state = {
-      activeTab: 'today', // 'today' | 'calendar' | 'summary'
-      selectedDay: deviceInfo.mappedDay,
-      deviceDay: deviceInfo.mappedDay,
-      isExactDecember2026: deviceInfo.isExactDecember2026,
-      formattedDeviceDate: deviceInfo.formattedNow,
-      schedule: loadScheduleData()
-    };
+      const now = new Date();
+      const isToday = (now.getFullYear() === viewYear && now.getMonth() === viewMonth && now.getDate() === selectedDay);
+      document.getElementById("selectedDateTag").textContent = isToday
+        ? "📍 È OGGI"
+        : `${viewYear} • Giorno ${selectedDay} di ${daysInMonth(viewYear, viewMonth)}`;
 
-    // =========================================================================
-    // 3. FUNZIONI DI LOGICA E ANALISI TURNI / PROLUNGAMENTO
-    // =========================================================================
-    function getShiftInfo(code) {
-      return SHIFT_META[code] || {
-        code: code || '—',
-        label: code || 'Turno',
-        time: 'Orario da verificare',
-        hours: 0,
-        isWorking: Boolean(code),
-        badgeClass: 'bg-slate-100 text-slate-800 border-slate-300',
-        pillClass: 'bg-slate-100 text-slate-700',
-        accentDot: 'bg-slate-500'
-      };
-    }
+      const meta = SHIFT_META[dData.shift] || { label: dData.shift, hours: 0, style: "style-OTHER" };
+      const hero = document.getElementById("shiftHeroBox");
+      hero.className = "shift-hero " + meta.style;
+      document.getElementById("heroCode").textContent = dData.shift || "—";
+      document.getElementById("heroDesc").textContent = meta.label;
 
-    /**
-     * Valuta lo stato del turno pomeridiano (Verifica 2 Pomeriggio) e il rischio prolungamento:
-     * - Se il giorno ha p2Count < 4 E Mattia ha turno 'M2' -> rischio prolungamento alto/evidente
-     * - Se il giorno ha p2Count < 4 E Mattia ha turno 'P2' -> Mattia è già nel turno pomeridiano con copertura ridotta
-     * - Se il giorno ha p2Count >= 4 -> copertura regolare
-     * - Se p2Count === 0 (giorni non ancora valorizzati) -> dato non ancora disponibile
-     */
-    function evaluateAfternoonStatus(dayObj) {
-      const p2 = Number(dayObj.p2Count) || 0;
-      const turno = dayObj.turno;
+      const ot = parseFloat(dData.overtime) || 0;
+      document.getElementById("heroHours").textContent = ot > 0
+        ? `${meta.hours} + ${ot}h extra`
+        : `${meta.hours} ore`;
 
-      if (p2 === 0 && !turno) {
-        return {
-          statusType: 'pending',
-          hasExtensionRisk: false,
-          title: 'Verifica 2 Pomeriggio non ancora inserita',
-          detail: 'I dati per questo giorno non sono ancora presenti nella turnazione.',
-          badgeText: 'In attesa',
-          cardClass: 'border-slate-200 bg-white',
-          badgeClass: 'bg-slate-100 text-slate-600'
-        };
-      }
-
-      if (p2 < 4) {
-        if (turno === 'M2') {
-          return {
-            statusType: 'risk',
-            hasExtensionRisk: true,
-            title: '⚠️ ATTENZIONE: POSSIBILE PROLUNGAMENTO POMERIGGIO',
-            detail: `Oggi sono segnati solo ${p2} infermieri al pomeriggio anziché 4. Poiché sei di Mattina (M2, 07:00-13:00), potresti dover prolungare nel pomeriggio.`,
-            badgeText: `Solo ${p2} P2 (su 4)`,
-            cardClass: 'border-red-500 bg-red-50 alert-prolungamento-animata',
-            badgeClass: 'bg-red-600 text-white'
-          };
-        }
-
-        if (turno === 'P2') {
-          return {
-            statusType: 'reduced_own',
-            hasExtensionRisk: false,
-            title: 'Copertura pomeridiana ridotta (sei già di P2)',
-            detail: `Nel turno pomeridiano risultano ${p2} infermieri anziché 4: sei già assegnato al turno Pomeriggio (13:00-19:00).`,
-            badgeText: `Solo ${p2} P2 (su 4)`,
-            cardClass: 'border-amber-300 bg-amber-50/80',
-            badgeClass: 'bg-amber-500 text-white'
-          };
-        }
-
-        return {
-          statusType: 'reduced_other',
-          hasExtensionRisk: false,
-          title: `Pomeriggio con ${p2} infermieri (anziché 4)`,
-          detail: `Per questo giorno sono previsti ${p2} infermieri al pomeriggio. Il tuo turno attuale (${getShiftInfo(turno).label}) non è in fascia mattina M2.`,
-          badgeText: `${p2} P2`,
-          cardClass: 'border-amber-200 bg-white',
-          badgeClass: 'bg-amber-100 text-amber-800'
-        };
-      }
-
-      return {
-        statusType: 'ok',
-        hasExtensionRisk: false,
-        title: 'Copertura pomeridiana regolare',
-        detail: `Ci sono ${p2} infermieri assegnati al turno pomeridiano (copertura completa ≥ 4). Nessun allarme prolungamento.`,
-        badgeText: `${p2} P2 • OK`,
-        cardClass: 'border-emerald-300 bg-emerald-50/70',
-        badgeClass: 'bg-emerald-600 text-white'
-      };
-    }
-
-    function formatColleagueName(rawName) {
-      // Trasforma "GALLUZZO ALDO" in "Galluzzo Aldo" per una lettura più fluida su mobile
-      return rawName
-        .toLowerCase()
-        .split(' ')
-        .filter(Boolean)
-        .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-        .join(' ');
-    }
-
-    function showToast(message, isError = false) {
-      const toast = document.getElementById('toastBanner');
-      const inner = document.getElementById('toastInner');
-      if (!toast || !inner) return;
-
-      inner.textContent = message;
-      inner.className = isError
-        ? 'rounded-2xl bg-red-700 px-4 py-3 text-center text-xs font-bold text-white shadow-xl border border-red-500'
-        : 'rounded-2xl bg-slate-900 px-4 py-3 text-center text-xs font-semibold text-white shadow-xl border border-slate-700';
-
-      toast.classList.remove('opacity-0');
-      toast.classList.add('opacity-100');
-
-      clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => {
-        toast.classList.remove('opacity-100');
-        toast.classList.add('opacity-0');
-      }, 2400);
-    }
-
-    // =========================================================================
-    // 4. AGGIORNAMENTO TURNO / P2 CON SALVATAGGIO IN LOCALSTORAGE
-    // =========================================================================
-    function updateDayShift(dayNumber, newTurno, newP2Count) {
-      const idx = state.schedule.findIndex((d) => d.day === Number(dayNumber));
-      if (idx === -1) return;
-
-      const current = state.schedule[idx];
-      const updatedTurno = newTurno !== undefined ? newTurno : current.turno;
-      const updatedP2 = newP2Count !== undefined ? Math.max(0, Math.min(10, Number(newP2Count) || 0)) : current.p2Count;
-
-      state.schedule[idx] = {
-        ...current,
-        turno: updatedTurno,
-        p2Count: updatedP2
-      };
-
-      saveScheduleData();
-      renderApp();
-      showToast(`Salvato Giorno ${dayNumber}: turno ${updatedTurno || 'Non assegnato'}, P2=${updatedP2}`);
-    }
-
-    function resetAllSchedule() {
-      state.schedule = JSON.parse(JSON.stringify(INITIAL_DECEMBER_2026));
-      saveScheduleData();
-      renderApp();
-      showToast('Turnazione ripristinata ai dati originali di Dicembre 2026');
-    }
-
-    // =========================================================================
-    // 5. RENDERING DELLE VISTE (OGGI, CALENDARIO, RIEPILOGO)
-    // =========================================================================
-    function renderHeaderControls() {
-      const clockInfo = document.getElementById('deviceClockInfo');
-      const daySelect = document.getElementById('daySelector');
-
-      if (clockInfo) {
-        if (state.isExactDecember2026) {
-          clockInfo.innerHTML = `Dispositivo: <strong class="text-white">${state.formattedDeviceDate}</strong> • Oggi è il <strong class="text-blue-300">${state.deviceDay} Dic</strong>`;
-        } else {
-          clockInfo.innerHTML = `Orologio: <strong class="text-white">${state.formattedDeviceDate}</strong> • Rif. giorno <strong class="text-blue-300">${state.deviceDay} Dic</strong>`;
-        }
-      }
-
-      if (daySelect) {
-        if (daySelect.options.length === 0) {
-          for (let d = 1; d <= 31; d++) {
-            const item = state.schedule.find((x) => x.day === d);
-            const opt = document.createElement('option');
-            opt.value = String(d);
-            opt.textContent = `${d} Dic (${item ? item.weekdayShort : ''})`;
-            daySelect.appendChild(opt);
-          }
-        }
-        daySelect.value = String(state.selectedDay);
-      }
-    }
-
-    function renderNavState() {
-      const tabs = [
-        { id: 'today', btnId: 'navToday' },
-        { id: 'calendar', btnId: 'navCalendar' },
-        { id: 'summary', btnId: 'navSummary' }
-      ];
-
-      tabs.forEach((t) => {
-        const btn = document.getElementById(t.btnId);
-        if (!btn) return;
-        const active = state.activeTab === t.id;
-        btn.className = active
-          ? 'nav-btn flex flex-1 flex-col items-center justify-center gap-1 rounded-2xl py-2 px-2 text-xs font-extrabold bg-blue-600 text-white shadow-sm transition active:scale-95'
-          : 'nav-btn flex flex-1 flex-col items-center justify-center gap-1 rounded-2xl py-2 px-2 text-xs font-bold text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition active:scale-95';
-      });
-    }
-
-    function renderTodayView(dayObj) {
-      const shift = getShiftInfo(dayObj.turno);
-      const afternoon = evaluateAfternoonStatus(dayObj);
-      const isCurrentDeviceDay = dayObj.day === state.deviceDay;
-
-      // Lista colleghi con la stessa sigla di Mattia
-      let colleaguesHtml = '';
-      if (!dayObj.turno) {
-        colleaguesHtml = `
-          <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-3.5 text-sm text-slate-600">
-            Nessun turno assegnato per questo giorno, quindi non risulta un turno attivo con colleghi.
-          </div>
-        `;
-      } else if (!shift.isWorking) {
-        colleaguesHtml = `
-          <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-3.5 text-sm text-slate-700">
-            In questo giorno risulti in <strong class="font-bold">${shift.label}</strong> (${shift.code}).
-          </div>
-        `;
-      } else if (Array.isArray(dayObj.colleagues) && dayObj.colleagues.length > 0) {
-        colleaguesHtml = `
-          <div class="flex flex-wrap gap-2">
-            ${dayObj.colleagues
-              .map(
-                (col) => `
-              <span class="inline-flex items-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-bold text-blue-950 shadow-2xs">
-                <span class="h-2 w-2 rounded-full bg-blue-600"></span>
-                ${formatColleagueName(col)}
-              </span>
-            `
-              )
-              .join('')}
-          </div>
-          <p class="mt-2.5 text-[11px] text-slate-500">
-            Colleghi con la tua stessa sigla <strong class="text-slate-700">${dayObj.turno}</strong> nel giorno ${dayObj.day} dicembre.
-          </p>
-        `;
+      const prolBox = document.getElementById("prolungamentoBox");
+      const p2 = parseInt(dData.p2Count, 10);
+      if (dData.shift === "M2" && p2 < 4) {
+        prolBox.innerHTML = `
+          <div class="alert-box">
+            <strong>⚠️ Rischio Prolungamento Pomeriggio</strong>
+            Al pomeriggio sono previsti solo <b>${p2} infermieri</b> (meno di 4). Possibile richiesta di prolungamento dopo le 13:00.
+          </div>`;
+      } else if (dData.shift === "M2") {
+        prolBox.innerHTML = `
+          <div class="ok-box">
+            ✅ Copertura pomeriggio regolare (${p2} infermieri in P2).
+          </div>`;
       } else {
-        colleaguesHtml = `
-          <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-3.5 text-sm text-slate-600">
-            Non ci sono altri colleghi indicati con la sigla <strong class="font-bold">${dayObj.turno}</strong> in questo giorno.
-          </div>
-        `;
+        prolBox.innerHTML = "";
       }
 
-      return `
-        <!-- Intestazione giorno selezionato -->
-        <div class="flex items-center justify-between">
-          <div>
-            <div class="flex items-center gap-2">
-              <span class="text-xs font-bold uppercase tracking-wider text-blue-600">
-                ${isCurrentDeviceDay ? 'Giorno del dispositivo' : 'Ispezione giorno'}
-              </span>
-              ${
-                isCurrentDeviceDay
-                  ? '<span class="rounded-full bg-blue-100 px-2.5 py-0.5 text-[11px] font-extrabold text-blue-700">OGGI</span>'
-                  : ''
-              }
-            </div>
-            <h2 class="text-2xl font-extrabold text-slate-900">
-              ${dayObj.weekdayFull} ${dayObj.day} Dicembre 2026
-            </h2>
-          </div>
-          <button
-            type="button"
-            onclick="setActiveTab('calendar')"
-            class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 shadow-2xs hover:bg-slate-50 active:scale-95 transition"
-          >
-            Vedi mese
-          </button>
-        </div>
+      document.getElementById("dayOtDisplay").textContent = `${ot} h`;
 
-        <!-- Badge grande con il turno decodificato -->
-        <section class="rounded-3xl border-2 ${shift.badgeClass} p-4 shadow-sm">
-          <div class="flex items-start justify-between gap-3">
-            <div>
-              <span class="text-[11px] font-extrabold uppercase tracking-wider opacity-75">
-                Il tuo turno
-              </span>
-              <div class="mt-1 flex items-baseline gap-2.5">
-                <span class="text-4xl font-black tracking-tight">${shift.code}</span>
-                <span class="text-lg font-extrabold">${shift.label}</span>
-              </div>
-              <p class="mt-1.5 text-sm font-semibold opacity-90">
-                Orario: ${shift.time}${shift.hours > 0 ? ` • ${shift.hours} ore` : ''}
-              </p>
-            </div>
-            <span class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white/80 text-base font-black shadow-2xs">
-              ${dayObj.day}
-            </span>
-          </div>
-        </section>
+      document.getElementById("p2CountBadge").textContent = `Pom: ${p2} inf.`;
+      const cList = document.getElementById("colleaguesList");
+      if (dData.colleagues && dData.colleagues.length > 0) {
+        cList.innerHTML = dData.colleagues.map(c => `<span class="colleague-chip">👤 ${c}</span>`).join("");
+      } else {
+        cList.innerHTML = `<span style="font-size:13px; color:var(--text-muted);">Nessun collega registrato per questo turno.</span>`;
+      }
 
-        <!-- Box Verifica 2 Pomeriggio & Prolungamento -->
-        <section class="rounded-3xl border-2 ${afternoon.cardClass} p-4 shadow-sm">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-600">
-              Verifica 2 Pomeriggio
-            </span>
-            <span class="rounded-full px-3 py-1 text-xs font-extrabold ${afternoon.badgeClass}">
-              ${afternoon.badgeText}
-            </span>
-          </div>
-
-          <h3 class="mt-2 text-base font-extrabold leading-snug ${
-            afternoon.hasExtensionRisk ? 'text-red-700' : 'text-slate-900'
-          }">
-            ${afternoon.title}
-          </h3>
-          <p class="mt-1.5 text-xs leading-relaxed ${
-            afternoon.hasExtensionRisk ? 'font-semibold text-red-900' : 'text-slate-600'
-          }">
-            ${afternoon.detail}
-          </p>
-        </section>
-
-        <!-- Box Con chi sono in turno -->
-        <section class="rounded-3xl border border-slate-200 bg-white p-4 shadow-2xs">
-          <div class="mb-3 flex items-center justify-between">
-            <h3 class="text-sm font-extrabold text-slate-900">
-              Con chi sono in turno
-            </h3>
-            <span class="rounded-lg bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-600">
-              ${Array.isArray(dayObj.colleagues) ? dayObj.colleagues.length : 0} colleghi
-            </span>
-          </div>
-          ${colleaguesHtml}
-        </section>
-
-        <!-- Modifica rapida del giorno selezionato (salvata in localStorage) -->
-        <section class="rounded-3xl border border-slate-200 bg-white p-4 shadow-2xs">
-          <div class="flex items-center justify-between mb-3">
-            <h3 class="text-sm font-extrabold text-slate-900">
-              Aggiorna rapidamente questo giorno
-            </h3>
-            <span class="text-[11px] font-semibold text-emerald-700">Auto-salvataggio</span>
-          </div>
-
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label for="quickTurnoSelect" class="block text-[11px] font-bold uppercase text-slate-500 mb-1">
-                Sigla turno Mattia
-              </label>
-              <select
-                id="quickTurnoSelect"
-                class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-bold text-slate-900 focus:border-blue-500 focus:outline-none"
-              >
-                <option value="" ${dayObj.turno === '' ? 'selected' : ''}>Vuoto (Non assegnato)</option>
-                <option value="M2" ${dayObj.turno === 'M2' ? 'selected' : ''}>M2 — Mattina (07-13)</option>
-                <option value="P2" ${dayObj.turno === 'P2' ? 'selected' : ''}>P2 — Pomeriggio (13-19)</option>
-                <option value="N2" ${dayObj.turno === 'N2' ? 'selected' : ''}>N2 — Notte (19-07)</option>
-                <option value="R" ${dayObj.turno === 'R' ? 'selected' : ''}>R — Riposo</option>
-                <option value="RN" ${dayObj.turno === 'RN' ? 'selected' : ''}>RN — Riposo Notte</option>
-                <option value="MAL" ${dayObj.turno === 'MAL' ? 'selected' : ''}>MAL — Malattia</option>
-                <option value="104" ${dayObj.turno === '104' ? 'selected' : ''}>104 — Legge 104</option>
-                <option value="FS" ${dayObj.turno === 'FS' ? 'selected' : ''}>FS — Ferie</option>
-                <option value="FSG" ${dayObj.turno === 'FSG' ? 'selected' : ''}>FSG — Ferie</option>
-                <option value="F" ${dayObj.turno === 'F' ? 'selected' : ''}>F — Ferie</option>
-              </select>
-            </div>
-
-            <div>
-              <label for="quickP2Input" class="block text-[11px] font-bold uppercase text-slate-500 mb-1">
-                Infermieri Pomeriggio (P2)
-              </label>
-              <input
-                id="quickP2Input"
-                type="number"
-                min="0"
-                max="10"
-                value="${dayObj.p2Count}"
-                class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-bold text-slate-900 focus:border-blue-500 focus:outline-none"
-              />
-            </div>
-          </div>
-
-          <button
-            id="btnSaveQuickDay"
-            type="button"
-            class="mt-3 w-full rounded-2xl bg-slate-900 py-3 text-xs font-extrabold uppercase tracking-wide text-white shadow hover:bg-slate-800 active:scale-[0.99] transition"
-          >
-            Salva modifica giorno ${dayObj.day}
-          </button>
-        </section>
-      `;
+      document.getElementById("editShiftSelect").value = dData.shift || "";
+      document.getElementById("editP2Input").value = isNaN(p2) ? 4 : p2;
+      document.getElementById("editColleaguesInput").value = (dData.colleagues || []).join(", ");
     }
 
-    function renderCalendarView() {
-      // 1 Dicembre 2026 è Martedì -> nella griglia Lun-Dom ci sono 1 cella vuota iniziale (Lunedì)
-      const leadingEmptyCells = 1;
-      const weekHeaders = ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'];
+    function adjustOvertime(delta) {
+      const mData = ensureMonthExists(viewYear, viewMonth);
+      const dData = mData.days[selectedDay];
+      let current = parseFloat(dData.overtime) || 0;
+      current = Math.max(0, Math.round((current + delta) * 10) / 10);
+      dData.overtime = current;
+      saveAppData();
+      renderDayView();
+      renderCalendar();
+      renderSummary();
+      showToast(current > 0 ? `Straordinario: ${current} ore` : "Straordinario azzerato");
+    }
 
-      let cellsHtml = '';
-      for (let i = 0; i < leadingEmptyCells; i++) {
-        cellsHtml += `<div class="h-16 rounded-2xl bg-slate-100/60"></div>`;
+    function saveCurrentDayEdits() {
+      const mData = ensureMonthExists(viewYear, viewMonth);
+      const shiftVal = document.getElementById("editShiftSelect").value;
+      const p2Val = parseInt(document.getElementById("editP2Input").value, 10);
+      const rawCols = document.getElementById("editColleaguesInput").value;
+      const colsArr = rawCols.split(",").map(s => s.trim()).filter(Boolean);
+
+      mData.days[selectedDay] = {
+        ...mData.days[selectedDay],
+        shift: shiftVal,
+        p2Count: isNaN(p2Val) ? 4 : p2Val,
+        colleagues: colsArr
+      };
+      saveAppData();
+      renderAll();
+      showToast("Giorno aggiornato!");
+    }
+
+    function renderCalendar() {
+      const mData = ensureMonthExists(viewYear, viewMonth);
+      const grid = document.getElementById("calendarGrid");
+      grid.innerHTML = "";
+
+      const firstDow = new Date(viewYear, viewMonth, 1).getDay();
+      const startOffset = (firstDow === 0) ? 6 : firstDow - 1;
+      const totalD = daysInMonth(viewYear, viewMonth);
+      const now = new Date();
+
+      for (let i = 0; i < startOffset; i++) {
+        const emptyCell = document.createElement("div");
+        emptyCell.className = "cal-cell empty";
+        grid.appendChild(emptyCell);
       }
 
-      state.schedule.forEach((d) => {
-        const shift = getShiftInfo(d.turno);
-        const afternoon = evaluateAfternoonStatus(d);
-        const isSelected = d.day === state.selectedDay;
-        const isDeviceToday = d.day === state.deviceDay;
+      for (let d = 1; d <= totalD; d++) {
+        const dData = mData.days[d] || { shift: "", p2Count: 4, overtime: 0 };
+        const meta = SHIFT_META[dData.shift] || { style: "style-OTHER" };
+        const isToday = (now.getFullYear() === viewYear && now.getMonth() === viewMonth && now.getDate() === d);
+        const hasRisk = (dData.shift === "M2" && dData.p2Count < 4);
+        const hasOt = (parseFloat(dData.overtime) || 0) > 0;
 
-        let borderClasses = 'border-slate-200 bg-white hover:border-slate-300';
-        if (isSelected) {
-          borderClasses = 'border-2 border-blue-600 bg-blue-50/60 ring-2 ring-blue-200';
-        } else if (isDeviceToday) {
-          borderClasses = 'border-2 border-indigo-500 bg-indigo-50/40';
+        const cell = document.createElement("div");
+        cell.className = "cal-cell" + (isToday ? " today" : "");
+        cell.onclick = () => {
+          selectedDay = d;
+          renderDayView();
+          switchTab("oggi");
+        };
+
+        cell.innerHTML = `
+          ${hasRisk ? '<span class="cal-dot-warn"></span>' : ''}
+          ${hasOt ? '<span class="cal-dot-ot"></span>' : ''}
+          <span class="cal-num">${d}</span>
+          <span class="cal-badge ${meta.style}">${dData.shift || "—"}</span>
+        `;
+        grid.appendChild(cell);
+      }
+    }
+
+    function renderSummary() {
+      const mData = ensureMonthExists(viewYear, viewMonth);
+      document.getElementById("summaryMonthName").textContent = `${MONTH_NAMES[viewMonth]} ${viewYear}`;
+
+      document.getElementById("calcMode").value = salarySettings.mode;
+      document.getElementById("baseRateInput").value = salarySettings.baseRate;
+      document.getElementById("otRateInput").value = salarySettings.otRate;
+      document.getElementById("nightBonusInput").value = salarySettings.nightBonus;
+      updateBaseLabel();
+
+      let ordHours = 0;
+      let otHours = 0;
+      let countM2 = 0, countP2 = 0, countN2 = 0, countR = 0;
+      const riskOrOtItems = [];
+
+      const totalD = daysInMonth(viewYear, viewMonth);
+      for (let d = 1; d <= totalD; d++) {
+        const item = mData.days[d] || { shift: "", p2Count: 4, overtime: 0 };
+        const s = item.shift;
+        const ot = parseFloat(item.overtime) || 0;
+        otHours += ot;
+
+        if (s === "M2") { ordHours += 6; countM2++; }
+        else if (s === "P2") { ordHours += 6; countP2++; }
+        else if (s === "N2") { ordHours += 12; countN2++; }
+        else if (s === "R" || s === "RN") { countR++; }
+
+        const isRisk = (s === "M2" && item.p2Count < 4);
+        if (isRisk || ot > 0) {
+          riskOrOtItems.push({ day: d, shift: s, p2: item.p2Count, ot, isRisk });
         }
+      }
 
-        cellsHtml += `
-          <button
-            type="button"
-            onclick="selectDayAndOpenToday(${d.day})"
-            class="relative flex h-16 flex-col items-center justify-between rounded-2xl border ${borderClasses} p-1.5 text-center shadow-2xs active:scale-95 transition"
-          >
-            <div class="flex w-full items-center justify-between px-0.5">
-              <span class="text-xs font-extrabold ${isDeviceToday ? 'text-indigo-700' : 'text-slate-800'}">
-                ${d.day}
-              </span>
-              <div class="flex items-center gap-1">
-                ${
-                  isDeviceToday
-                    ? '<span class="h-2 w-2 rounded-full bg-indigo-600" title="Giorno corrente del dispositivo"></span>'
-                    : ''
-                }
-                ${
-                  afternoon.hasExtensionRisk
-                    ? '<span class="h-2 w-2 rounded-full bg-red-600" title="Rischio prolungamento pomeriggio"></span>'
-                    : ''
-                }
-              </div>
-            </div>
+      const totHours = ordHours + otHours;
+      document.getElementById("statOrdHours").textContent = `${ordHours} h`;
+      document.getElementById("statOtHours").textContent = `${otHours} h`;
+      document.getElementById("statTotHours").textContent = `${totHours} h`;
+      document.getElementById("statM2").textContent = countM2;
+      document.getElementById("statP2").textContent = countP2;
+      document.getElementById("statN2R").textContent = `${countN2} / ${countR}`;
 
-            <span class="w-full truncate rounded-lg px-1 py-0.5 text-[11px] font-extrabold ${shift.pillClass}">
-              ${d.turno || '—'}
-            </span>
+      const basePay = salarySettings.mode === "hourly"
+        ? ordHours * salarySettings.baseRate
+        : salarySettings.baseRate;
+      const otPay = otHours * salarySettings.otRate;
+      const bonusPay = countN2 * salarySettings.nightBonus;
+      const totalPay = basePay + otPay + bonusPay;
 
-            <span class="text-[9px] font-bold ${
-              afternoon.hasExtensionRisk
-                ? 'text-red-600'
-                : d.p2Count > 0 && d.p2Count < 4
-                ? 'text-amber-600'
-                : 'text-slate-400'
-            }">
-              ${d.p2Count > 0 ? `${d.p2Count} P2` : '—'}
-            </span>
-          </button>
-        `;
-      });
+      const fmt = (n) => "€ " + n.toFixed(2).replace(".", ",");
+      document.getElementById("salBaseDisplay").textContent = fmt(basePay);
+      document.getElementById("salOtHrsLbl").textContent = otHours;
+      document.getElementById("salOtDisplay").textContent = fmt(otPay);
+      document.getElementById("salBonusDisplay").textContent = fmt(bonusPay);
+      document.getElementById("salTotalDisplay").textContent = fmt(totalPay);
 
-      const selectedObj = state.schedule.find((x) => x.day === state.selectedDay) || state.schedule[0];
-      const selectedShift = getShiftInfo(selectedObj.turno);
-      const selectedAfternoon = evaluateAfternoonStatus(selectedObj);
-
-      return `
-        <div class="flex items-center justify-between">
-          <div>
-            <h2 class="text-xl font-extrabold text-slate-900">Calendario Dicembre 2026</h2>
-            <p class="text-xs text-slate-500">Tocca un giorno per ispezionare turno, colleghi e prolungamento</p>
-          </div>
-        </div>
-
-        <!-- Legenda indicatori -->
-        <div class="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white px-3 py-2.5 text-[11px] font-semibold text-slate-600">
-          <span class="inline-flex items-center gap-1.5">
-            <span class="h-2.5 w-2.5 rounded-full bg-indigo-600"></span> Giorno dispositivo (${state.deviceDay})
-          </span>
-          <span class="inline-flex items-center gap-1.5">
-            <span class="h-2.5 w-2.5 rounded-full bg-red-600"></span> Rischio prolungamento
-          </span>
-          <span class="inline-flex items-center gap-1.5">
-            <span class="rounded bg-amber-100 px-1.5 py-0.5 font-extrabold text-amber-900">M2</span> Mattina
-          </span>
-          <span class="inline-flex items-center gap-1.5">
-            <span class="rounded bg-sky-100 px-1.5 py-0.5 font-extrabold text-sky-900">P2</span> Pomeriggio
-          </span>
-          <span class="inline-flex items-center gap-1.5">
-            <span class="rounded bg-emerald-100 px-1.5 py-0.5 font-extrabold text-emerald-900">R</span> Riposo
-          </span>
-        </div>
-
-        <!-- Griglia 7 colonne Lun-Dom -->
-        <section class="rounded-3xl border border-slate-200 bg-white p-3 shadow-2xs">
-          <div class="mb-2 grid grid-cols-7 gap-1 text-center">
-            ${weekHeaders
-              .map(
-                (w) => `
-              <div class="py-1 text-[11px] font-extrabold uppercase tracking-wide ${
-                w === 'Dom' ? 'text-red-500' : 'text-slate-500'
-              }">
-                ${w}
-              </div>
-            `
-              )
-              .join('')}
-          </div>
-          <div class="grid grid-cols-7 gap-1.5">
-            ${cellsHtml}
-          </div>
-        </section>
-
-        <!-- Anteprima rapida giorno selezionato -->
-        <section class="rounded-3xl border border-slate-200 bg-white p-4 shadow-2xs">
-          <div class="flex items-center justify-between gap-2">
+      const listContainer = document.getElementById("overtimeListContainer");
+      if (riskOrOtItems.length === 0) {
+        listContainer.innerHTML = `<span style="color:var(--text-muted);">Nessun giorno a rischio prolungamento o straordinario inserito in questo mese.</span>`;
+      } else {
+        listContainer.innerHTML = riskOrOtItems.map(it => `
+          <div class="risk-list-item">
             <div>
-              <span class="text-[11px] font-bold uppercase text-slate-400">Giorno selezionato</span>
-              <h3 class="text-base font-extrabold text-slate-900">
-                ${selectedObj.weekdayFull} ${selectedObj.day} Dicembre
-              </h3>
+              <strong>${it.day} ${MONTH_NAMES[viewMonth]} (${it.shift || "—"})</strong>
+              <div style="font-size:12px; color:${it.isRisk ? '#991b1b' : '#64748b'};">
+                ${it.isRisk ? `⚠️ Solo ${it.p2} inf. al pomeriggio` : 'Straordinario manuale'}
+              </div>
             </div>
-            <span class="rounded-xl border px-3 py-1.5 text-xs font-extrabold ${selectedShift.badgeClass}">
-              ${selectedObj.turno || '—'} • ${selectedShift.label}
-            </span>
-          </div>
-
-          <p class="mt-2 text-xs text-slate-600">
-            <strong>Colleghi:</strong> ${
-              selectedObj.colleagues && selectedObj.colleagues.length > 0
-                ? selectedObj.colleagues.map(formatColleagueName).join(', ')
-                : 'Nessuno'
-            }
-          </p>
-
-          <p class="mt-1 text-xs font-semibold ${
-            selectedAfternoon.hasExtensionRisk ? 'text-red-700' : 'text-slate-700'
-          }">
-            ${selectedAfternoon.title}
-          </p>
-
-          <button
-            type="button"
-            onclick="setActiveTab('today')"
-            class="mt-3 w-full rounded-2xl bg-blue-600 py-2.5 text-xs font-extrabold text-white shadow hover:bg-blue-500 active:scale-[0.99] transition"
-          >
-            Apri scheda completa del giorno ${selectedObj.day}
-          </button>
-        </section>
-      `;
-    }
-
-    function renderSummaryView() {
-      const m2Days = state.schedule.filter((d) => d.turno === 'M2');
-      const p2Days = state.schedule.filter((d) => d.turno === 'P2');
-      const n2Days = state.schedule.filter((d) => d.turno === 'N2');
-      const rDays = state.schedule.filter((d) => d.turno === 'R');
-      const riskDays = state.schedule.filter((d) => evaluateAfternoonStatus(d).hasExtensionRisk);
-
-      const totalHours = state.schedule.reduce((acc, d) => acc + getShiftInfo(d.turno).hours, 0);
-
-      const riskListHtml =
-        riskDays.length > 0
-          ? riskDays
-              .map((d) => {
-                const isToday = d.day === state.deviceDay;
-                return `
-                  <button
-                    type="button"
-                    onclick="selectDayAndOpenToday(${d.day})"
-                    class="flex w-full items-center justify-between rounded-2xl border border-red-200 bg-red-50/80 px-3.5 py-3 text-left hover:bg-red-100/80 active:scale-[0.99] transition"
-                  >
-                    <div>
-                      <div class="flex items-center gap-2">
-                        <span class="text-sm font-extrabold text-red-950">
-                          ${d.weekdayFull} ${d.day} Dicembre
-                        </span>
-                        ${
-                          isToday
-                            ? '<span class="rounded-full bg-red-600 px-2 py-0.5 text-[10px] font-extrabold text-white">OGGI</span>'
-                            : ''
-                        }
-                      </div>
-                      <p class="mt-0.5 text-xs text-red-800">
-                        Turno M2 (07:00-13:00) • Solo <strong>${d.p2Count}</strong> infermieri al pomeriggio (su 4)
-                      </p>
-                    </div>
-                    <span class="rounded-xl bg-red-600 px-2.5 py-1 text-xs font-extrabold text-white">
-                      Dettagli ›
-                    </span>
-                  </button>
-                `;
-              })
-              .join('')
-          : `
-            <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-3.5 text-xs font-semibold text-emerald-900">
-              Nessun giorno con rischio prolungamento rilevato nella turnazione attuale.
+            <div class="ot-controls">
+              <button class="ot-btn" onclick="adjustDayOvertimeFromSummary(${it.day}, -0.5)">−</button>
+              <div class="ot-val">${it.ot} h</div>
+              <button class="ot-btn" onclick="adjustDayOvertimeFromSummary(${it.day}, 0.5)">+</button>
             </div>
-          `;
-
-      return `
-        <div>
-          <h2 class="text-xl font-extrabold text-slate-900">Riepilogo & Rischio Prolungamento</h2>
-          <p class="text-xs text-slate-500">Conteggi calcolati sulla turnazione Dicembre 2026 di Mattia Pipitone</p>
-        </div>
-
-        <!-- Card KPI principali -->
-        <section class="grid grid-cols-2 gap-3">
-          <div class="rounded-3xl border border-amber-200 bg-amber-50/80 p-4">
-            <span class="text-[11px] font-extrabold uppercase text-amber-800">Mattine (M2)</span>
-            <div class="mt-1 text-3xl font-black text-amber-950">${m2Days.length}</div>
-            <span class="text-[11px] font-semibold text-amber-700">07:00 - 13:00</span>
           </div>
-
-          <div class="rounded-3xl border border-sky-200 bg-sky-50/80 p-4">
-            <span class="text-[11px] font-extrabold uppercase text-sky-800">Pomeriggi (P2)</span>
-            <div class="mt-1 text-3xl font-black text-sky-950">${p2Days.length}</div>
-            <span class="text-[11px] font-semibold text-sky-700">13:00 - 19:00</span>
-          </div>
-
-          <div class="rounded-3xl border border-emerald-200 bg-emerald-50/80 p-4">
-            <span class="text-[11px] font-extrabold uppercase text-emerald-800">Riposi (R)</span>
-            <div class="mt-1 text-3xl font-black text-emerald-950">${rDays.length}</div>
-            <span class="text-[11px] font-semibold text-emerald-700">${n2Days.length > 0 ? `${n2Days.length} notti (N2)` : '0 notti (N2)'}</span>
-          </div>
-
-          <div class="rounded-3xl border border-slate-200 bg-white p-4">
-            <span class="text-[11px] font-extrabold uppercase text-slate-500">Ore stimate</span>
-            <div class="mt-1 text-3xl font-black text-slate-900">${totalHours}h</div>
-            <span class="text-[11px] font-semibold text-slate-500">Turni valorizzati</span>
-          </div>
-        </section>
-
-        <!-- Elenco rapido giorni a rischio prolungamento -->
-        <section class="rounded-3xl border border-slate-200 bg-white p-4 shadow-2xs">
-          <div class="mb-3 flex items-center justify-between">
-            <h3 class="text-sm font-extrabold text-slate-900">
-              Giorni con rischio prolungamento (${riskDays.length})
-            </h3>
-            <span class="rounded-full bg-red-100 px-2.5 py-0.5 text-[11px] font-extrabold text-red-700">
-              M2 + &lt;4 P2
-            </span>
-          </div>
-          <div class="space-y-2.5">
-            ${riskListHtml}
-          </div>
-        </section>
-
-        <!-- Ripristino dati originali -->
-        <section class="rounded-3xl border border-slate-200 bg-white p-4 shadow-2xs">
-          <h3 class="text-sm font-extrabold text-slate-900">Memoria locale dispositivo</h3>
-          <p class="mt-1 text-xs text-slate-500">
-            Le eventuali modifiche fatte ai turni vengono salvate automaticamente sul telefono. Puoi ripristinare in qualsiasi momento i dati iniziali aggiornati di Dicembre 2026.
-          </p>
-          <button
-            id="btnResetSchedule"
-            type="button"
-            class="mt-3 w-full rounded-2xl border border-slate-300 bg-slate-100 py-2.5 text-xs font-extrabold text-slate-800 hover:bg-slate-200 active:scale-[0.99] transition"
-          >
-            Ripristina turnazione iniziale Dicembre 2026
-          </button>
-        </section>
-      `;
-    }
-
-    function renderApp() {
-      renderHeaderControls();
-      renderNavState();
-
-      const mainContent = document.getElementById('mainContent');
-      if (!mainContent) return;
-
-      const dayObj = state.schedule.find((d) => d.day === state.selectedDay) || state.schedule[0];
-
-      if (state.activeTab === 'today') {
-        mainContent.innerHTML = renderTodayView(dayObj);
-        bindTodayEvents(dayObj);
-      } else if (state.activeTab === 'calendar') {
-        mainContent.innerHTML = renderCalendarView();
-      } else if (state.activeTab === 'summary') {
-        mainContent.innerHTML = renderSummaryView();
-        bindSummaryEvents();
+        `).join("");
       }
     }
 
-    function bindTodayEvents(dayObj) {
-      const saveBtn = document.getElementById('btnSaveQuickDay');
-      const turnoSelect = document.getElementById('quickTurnoSelect');
-      const p2Input = document.getElementById('quickP2Input');
+    function adjustDayOvertimeFromSummary(dayNum, delta) {
+      const mData = ensureMonthExists(viewYear, viewMonth);
+      const dData = mData.days[dayNum];
+      let current = parseFloat(dData.overtime) || 0;
+      dData.overtime = Math.max(0, Math.round((current + delta) * 10) / 10);
+      saveAppData();
+      renderSummary();
+      renderCalendar();
+      if (selectedDay === dayNum) renderDayView();
+    }
 
-      if (saveBtn && turnoSelect && p2Input) {
-        saveBtn.addEventListener('click', () => {
-          updateDayShift(dayObj.day, turnoSelect.value, p2Input.value);
-        });
+    function importBulkMonth() {
+      const m = parseInt(document.getElementById("importMonth").value, 10);
+      const y = parseInt(document.getElementById("importYear").value, 10);
+      const rawShifts = document.getElementById("bulkShiftsInput").value.trim();
+      if (!rawShifts) {
+        showToast("Inserisci prima i turni!");
+        return;
+      }
+
+      const tokens = rawShifts.split(/[\s,;]+/).map(t => t.toUpperCase());
+      const rawP2 = document.getElementById("bulkP2Input").value.trim();
+      const p2Tokens = rawP2 ? rawP2.split(/[\s,;]+/).map(n => parseInt(n, 10)) : [];
+
+      const totalD = daysInMonth(y, m);
+      const mData = ensureMonthExists(y, m);
+
+      for (let d = 1; d <= totalD; d++) {
+        const tok = tokens[d - 1] || "";
+        const cleanShift = (tok === "-" || tok === "0") ? "" : tok;
+        const p2Val = !isNaN(p2Tokens[d - 1]) ? p2Tokens[d - 1] : 4;
+        mData.days[d] = {
+          shift: cleanShift,
+          colleagues: mData.days[d]?.colleagues || [],
+          p2Count: p2Val,
+          overtime: mData.days[d]?.overtime || 0
+        };
+      }
+
+      saveAppData();
+      viewYear = y;
+      viewMonth = m;
+      selectedDay = 1;
+      renderAll();
+      switchTab("calendario");
+      showToast(`Caricato ${MONTH_NAMES[m]} ${y}!`);
+    }
+
+    function exportBackupJSON() {
+      const blob = new Blob([JSON.stringify({ appData, salarySettings }, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "backup_turni_mattia.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function resetAllData() {
+      if (confirm("Vuoi ripristinare i dati originali di Dicembre 2026?")) {
+        appData = JSON.parse(JSON.stringify(INITIAL_DEC_2026));
+        saveAppData();
+        viewYear = 2026;
+        viewMonth = 11;
+        selectedDay = 1;
+        renderAll();
+        showToast("Dati ripristinati!");
       }
     }
 
-    function bindSummaryEvents() {
-      const resetBtn = document.getElementById('btnResetSchedule');
-      if (resetBtn) {
-        resetBtn.addEventListener('click', resetAllSchedule);
-      }
-    }
-
-    // Funzioni globali usate dagli handler inline nelle card dinamiche
-    window.setActiveTab = function (tabName) {
-      state.activeTab = tabName;
-      renderApp();
-      const mainEl = document.getElementById('mainContent');
-      if (mainEl) mainEl.scrollTop = 0;
-    };
-
-    window.selectDayAndOpenToday = function (dayNum) {
-      state.selectedDay = Number(dayNum);
-      state.activeTab = 'today';
-      renderApp();
-      const mainEl = document.getElementById('mainContent');
-      if (mainEl) mainEl.scrollTop = 0;
-    };
-
-    // =========================================================================
-    // 6. INIZIALIZZAZIONE EVENTI STATICI E AVVIO APP
-    // =========================================================================
-    function initEvents() {
-      document.getElementById('navToday')?.addEventListener('click', () => window.setActiveTab('today'));
-      document.getElementById('navCalendar')?.addEventListener('click', () => window.setActiveTab('calendar'));
-      document.getElementById('navSummary')?.addEventListener('click', () => window.setActiveTab('summary'));
-
-      document.getElementById('btnGoToday')?.addEventListener('click', () => {
-        const fresh = getDeviceDateInfo();
-        state.deviceDay = fresh.mappedDay;
-        state.isExactDecember2026 = fresh.isExactDecember2026;
-        state.formattedDeviceDate = fresh.formattedNow;
-        state.selectedDay = fresh.mappedDay;
-        state.activeTab = 'today';
-        renderApp();
-        showToast(`Posizionato sul giorno ${fresh.mappedDay} Dicembre 2026`);
-      });
-
-      document.getElementById('daySelector')?.addEventListener('change', (e) => {
-        state.selectedDay = Number(e.target.value) || 1;
-        renderApp();
-      });
-
-      document.getElementById('btnPrevDay')?.addEventListener('click', () => {
-        state.selectedDay = state.selectedDay > 1 ? state.selectedDay - 1 : 31;
-        renderApp();
-      });
-
-      document.getElementById('btnNextDay')?.addEventListener('click', () => {
-        state.selectedDay = state.selectedDay < 31 ? state.selectedDay + 1 : 1;
-        renderApp();
-      });
-    }
-
-    window.addEventListener('DOMContentLoaded', () => {
-      initEvents();
-      renderApp();
-    });
+    renderAll();
   </script>
 </body>
 </html>
