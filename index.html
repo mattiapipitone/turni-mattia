@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Turni Mattia" />
   <meta name="theme-color" content="#0f172a" />
-  <title>Turni Mattia — Gestione Mensile</title>
+  <title>Turni Mattia — Gestione Smart</title>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -15,7 +15,6 @@
       --surface-2: #f8fafc;
       --primary: #0f172a;
       --accent: #2563eb;
-      --accent-soft: #eff6ff;
       --text: #0f172a;
       --text-muted: #64748b;
       --border: #e2e8f0;
@@ -49,7 +48,6 @@
       line-height: 1.4;
     }
 
-    /* Header */
     .app-header {
       background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
       color: #fff;
@@ -77,6 +75,34 @@
       font-size: 12px;
       color: #93c5fd;
       margin-top: 1px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .sync-pill {
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.25);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .today-pill {
+      background: #3b82f6;
+      color: #fff;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
     }
 
     .month-bar {
@@ -110,18 +136,6 @@
       text-transform: capitalize;
     }
 
-    .today-pill {
-      background: #3b82f6;
-      color: #fff;
-      border: none;
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    /* Container & Views */
     .container {
       max-width: 540px;
       margin: 0 auto;
@@ -135,7 +149,6 @@
       display: block;
     }
 
-    /* Cards */
     .card {
       background: var(--surface);
       border-radius: var(--radius);
@@ -157,7 +170,6 @@
       justify-content: space-between;
     }
 
-    /* Day navigator inside Oggi */
     .day-nav {
       display: flex;
       align-items: center;
@@ -196,7 +208,6 @@
       font-weight: 600;
     }
 
-    /* Shift Hero */
     .shift-hero {
       display: flex;
       align-items: center;
@@ -232,7 +243,6 @@
     .style-R, .style-RN { background: var(--r-bg); color: var(--r-text); }
     .style-OTHER { background: #f1f5f9; color: #334155; }
 
-    /* Alert Box */
     .alert-box {
       background: var(--warn-bg);
       border: 1.5px solid var(--warn-border);
@@ -260,7 +270,6 @@
       font-weight: 500;
     }
 
-    /* Quick Overtime Box inside Day Card */
     .ot-inline {
       background: #fffbeb;
       border: 1px solid #fde68a;
@@ -305,7 +314,6 @@
       color: #78350f;
     }
 
-    /* Colleagues list */
     .colleague-chip {
       display: inline-block;
       background: var(--surface-2);
@@ -317,7 +325,6 @@
       margin: 4px 6px 0 0;
     }
 
-    /* Quick Edit Form */
     .form-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -376,7 +383,6 @@
       cursor: pointer;
     }
 
-    /* Calendar Grid */
     .cal-weekdays {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
@@ -418,6 +424,10 @@
       box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
     }
 
+    .cal-cell.in-cycle {
+      background: #f8fbff;
+    }
+
     .cal-num {
       font-size: 12px;
       font-weight: 700;
@@ -452,7 +462,22 @@
       background: #f59e0b;
     }
 
-    /* Summary & Salary */
+    .cycle-banner {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -518,7 +543,16 @@
       border-bottom: none;
     }
 
-    /* Bottom Navigation */
+    .sheet-status {
+      font-size: 12px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      margin-top: 8px;
+      color: var(--text-muted);
+    }
+
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -586,7 +620,10 @@
         <div class="app-title">Turni Mattia Pipitone</div>
         <div class="app-subtitle" id="headerTodayStr">Caricamento data...</div>
       </div>
-      <button class="today-pill" onclick="jumpToRealToday()">Oggi</button>
+      <div class="header-actions">
+        <button class="sync-pill" onclick="syncFromGoogleSheet(false)" title="Sincronizza da Google Sheets">↻ Sheet</button>
+        <button class="today-pill" onclick="jumpToRealToday()">Oggi</button>
+      </div>
     </div>
     <div class="month-bar">
       <button class="month-btn" onclick="changeMonth(-1)" aria-label="Mese precedente">‹</button>
@@ -596,7 +633,7 @@
   </header>
 
   <main class="container">
-    <!-- TAB 1: OGGI / DETTAGLIO GIORNO -->
+    <!-- TAB 1: OGGI -->
     <section id="view-oggi" class="view active">
       <div class="day-nav">
         <button onclick="changeDay(-1)" aria-label="Giorno precedente">‹</button>
@@ -618,7 +655,6 @@
 
         <div id="prolungamentoBox"></div>
 
-        <!-- Straordinario rapido per il giorno -->
         <div class="ot-inline">
           <div>
             <div class="ot-inline-label">⏱️ Straordinario / Prolungamento</div>
@@ -668,7 +704,7 @@
       </div>
     </section>
 
-    <!-- TAB 2: CALENDARIO MENSILE -->
+    <!-- TAB 2: CALENDARIO -->
     <section id="view-calendario" class="view">
       <div class="card">
         <div class="card-title">
@@ -687,10 +723,19 @@
       </div>
     </section>
 
-    <!-- TAB 3: RIEPILOGO & STIPENDIO -->
+    <!-- TAB 3: RIEPILOGO & STIPENDIO (CICLO 10 -> 10) -->
     <section id="view-riepilogo" class="view">
       <div class="card">
-        <div class="card-title">📊 Ore del Mese (<span id="summaryMonthName">Dicembre 2026</span>)</div>
+        <div class="card-title">
+          <span>📊 Ciclo Paga (10 → 10)</span>
+          <select id="payCycleSelect" style="width:auto; padding:4px 8px; font-size:12px;" onchange="changePayCycleFromSelect()"></select>
+        </div>
+
+        <div class="cycle-banner">
+          <span id="payCycleRangeLabel">Periodo: 10/11/2026 → 10/12/2026</span>
+          <span style="color:#1d4ed8;">Paga giorno 10</span>
+        </div>
+
         <div class="stats-grid">
           <div class="stat-box">
             <div class="stat-val" id="statOrdHours">0 h</div>
@@ -723,7 +768,7 @@
 
       <!-- Calcolo Stipendio -->
       <div class="card">
-        <div class="card-title">💶 Stima Stipendio Mensile</div>
+        <div class="card-title">💶 Stima Stipendio (Periodo 10 → 10)</div>
         <div class="salary-highlight">
           <div class="salary-row">
             <span>Base / Ore ordinarie:</span>
@@ -734,7 +779,7 @@
             <span id="salOtDisplay">€ 0,00</span>
           </div>
           <div class="salary-row">
-            <span>Indennità notti/festivi:</span>
+            <span>Indennità notti:</span>
             <span id="salBonusDisplay">€ 0,00</span>
           </div>
           <div class="salary-row">
@@ -751,7 +796,7 @@
               <option value="fixed">Stipendio base fisso + extra</option>
             </select>
           </div>
-          <div class="form-group" id="baseValueGroup">
+          <div class="form-group">
             <label for="baseRateInput" id="baseRateLabel">Tariffa ordinaria (€/h)</label>
             <input type="number" id="baseRateInput" step="0.5" value="14.50" onchange="saveSalarySettings()" />
           </div>
@@ -766,20 +811,59 @@
         </div>
       </div>
 
-      <!-- Giorni con prolungamento / straordinari -->
+      <!-- Prolungamenti & Straordinari nel ciclo 10 -> 10 -->
       <div class="card">
-        <div class="card-title">⚠️ Prolungamenti & Straordinari del Mese</div>
+        <div class="card-title">⚠️ Prolungamenti & Straordinari (10 → 10)</div>
         <div id="overtimeListContainer" style="font-size:13px;"></div>
       </div>
     </section>
 
-    <!-- TAB 4: GESTIONE MESI / CARICA TURNI -->
+    <!-- TAB 4: GOOGLE SHEETS AUTO-SYNC & NUOVI MESI -->
     <section id="view-gestione" class="view">
       <div class="card">
-        <div class="card-title">➕ Carica Turni di un Nuovo Mese</div>
+        <div class="card-title">☁️ Sincronizzazione Automatica Google Sheets</div>
         <p style="font-size:13px; color:var(--text-muted); margin-bottom:10px;">
-          Scegli il mese e l'anno, poi incolla la sequenza dei tuoi turni separati da spazio, virgola o a capo (es. <code>M2 P2 N2 RN R M2...</code> dal giorno 1 a fine mese).
+          Incolla il link del tuo foglio Google (o il link CSV pubblicato tramite <i>File &gt; Condividi &gt; Pubblica sul web &gt; CSV</i>). L'app leggerà in automatico la riga di <b>PIPITONE MATTIA</b> e i giorni del mese.
         </p>
+        <div class="form-grid">
+          <div class="form-group full">
+            <label for="sheetUrlInput">Link Google Sheets o CSV pubblicato</label>
+            <input type="url" id="sheetUrlInput" placeholder="https://docs.google.com/spreadsheets/d/..." />
+          </div>
+          <div class="form-group">
+            <label for="sheetTargetMonth">Mese di destinazione</label>
+            <select id="sheetTargetMonth">
+              <option value="0">Gennaio</option>
+              <option value="1">Febbraio</option>
+              <option value="2">Marzo</option>
+              <option value="3">Aprile</option>
+              <option value="4">Maggio</option>
+              <option value="5">Giugno</option>
+              <option value="6">Luglio</option>
+              <option value="7">Agosto</option>
+              <option value="8">Settembre</option>
+              <option value="9">Ottobre</option>
+              <option value="10">Novembre</option>
+              <option value="11" selected>Dicembre</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="sheetTargetYear">Anno</label>
+            <input type="number" id="sheetTargetYear" value="2026" min="2025" max="2035" />
+          </div>
+          <div class="form-group full">
+            <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+              <input type="checkbox" id="autoSyncCheckbox" style="width:auto;" onchange="saveSheetConfig()" />
+              <span>Aggiorna automaticamente all'apertura dell'app</span>
+            </label>
+          </div>
+        </div>
+        <button class="btn-primary" onclick="saveAndSyncGoogleSheet()">Salva link e leggi turni in automatico</button>
+        <div id="sheetSyncStatus" class="sheet-status">Nessun collegamento Google Sheets configurato.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">➕ Carica Turni Manuali di un Nuovo Mese</div>
         <div class="form-grid">
           <div class="form-group">
             <label for="importMonth">Mese</label>
@@ -804,21 +888,18 @@
           </div>
           <div class="form-group full">
             <label for="bulkShiftsInput">Sequenza turni (dal giorno 1 in poi — usa "-" per giorni vuoti)</label>
-            <textarea id="bulkShiftsInput" rows="4" placeholder="Es: M2, M2, P2, N2, RN, R, M2, P2..."></textarea>
+            <textarea id="bulkShiftsInput" rows="3" placeholder="Es: M2, M2, P2, N2, RN, R, M2, P2..."></textarea>
           </div>
           <div class="form-group full">
-            <label for="bulkP2Input">Opzionale: N° infermieri pomeriggio per ogni giorno (es. 4, 4, 3, 3...)</label>
-            <input type="text" id="bulkP2Input" placeholder="Lascia vuoto per impostare 4 di default" />
+            <label for="bulkP2Input">Opzionale: N° infermieri pomeriggio per ogni giorno</label>
+            <input type="text" id="bulkP2Input" placeholder="Default: 4 infermieri" />
           </div>
         </div>
         <button class="btn-primary" onclick="importBulkMonth()">Carica e apri il mese</button>
       </div>
 
       <div class="card">
-        <div class="card-title">💾 Backup e Ripristino Dati</div>
-        <p style="font-size:13px; color:var(--text-muted); margin-bottom:10px;">
-          Tutti i mesi aggiunti, gli straordinari e le impostazioni stipendio restano salvati sul telefono. Puoi anche esportare o ricaricare un backup.
-        </p>
+        <div class="card-title">💾 Backup e Ripristino</div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button class="btn-secondary" style="flex:1;" onclick="exportBackupJSON()">Esporta Backup</button>
           <button class="btn-secondary" style="flex:1; color:#dc2626;" onclick="resetAllData()">Ripristina Dic 2026</button>
@@ -849,8 +930,9 @@
   <div id="toast" class="toast">Salvato!</div>
 
   <script>
-    const STORAGE_KEY = "turni_mattia_app_v2";
-    const SALARY_KEY = "turni_mattia_salary_v2";
+    const STORAGE_KEY = "turni_mattia_app_v3";
+    const SALARY_KEY = "turni_mattia_salary_v3";
+    const SHEET_KEY = "turni_mattia_sheet_v3";
 
     const MONTH_NAMES = [
       "Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno",
@@ -913,16 +995,19 @@
 
     let appData = loadAppData();
     let salarySettings = loadSalarySettings();
+    let sheetConfig = loadSheetConfig();
 
     const realNow = new Date();
     let viewYear = realNow.getFullYear();
     let viewMonth = realNow.getMonth();
     let selectedDay = realNow.getDate();
 
-    if (!appData[getMonthKey(viewYear, viewMonth)] && viewYear < 2026) {
-      viewYear = 2026;
-      viewMonth = 11;
-      selectedDay = 1;
+    // Pay cycle is defined by its ending date (day 10 of cycleEndYear / cycleEndMonth)
+    // Example: if today is Dec 8, 2026, current pay cycle ends Dec 10, 2026 (from Nov 10 to Dec 10).
+    let cycleEndYear = realNow.getFullYear();
+    let cycleEndMonth = realNow.getDate() <= 10 ? realNow.getMonth() : (realNow.getMonth() + 1) % 12;
+    if (realNow.getDate() > 10 && realNow.getMonth() === 11) {
+      cycleEndYear = realNow.getFullYear() + 1;
     }
 
     function loadAppData() {
@@ -942,12 +1027,7 @@
         const raw = localStorage.getItem(SALARY_KEY);
         if (raw) return JSON.parse(raw);
       } catch (e) {}
-      return {
-        mode: "hourly",
-        baseRate: 14.50,
-        otRate: 18.00,
-        nightBonus: 25.00
-      };
+      return { mode: "hourly", baseRate: 14.50, otRate: 18.00, nightBonus: 25.00 };
     }
 
     function saveSalarySettings() {
@@ -958,14 +1038,28 @@
       localStorage.setItem(SALARY_KEY, JSON.stringify(salarySettings));
       updateBaseLabel();
       renderSummary();
-      showToast("Tariffe stipendio aggiornate");
+      showToast("Tariffe aggiornate");
+    }
+
+    function loadSheetConfig() {
+      try {
+        const raw = localStorage.getItem(SHEET_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { url: "", month: 11, year: 2026, autoSync: false, lastSync: "" };
+    }
+
+    function saveSheetConfig() {
+      sheetConfig.url = document.getElementById("sheetUrlInput").value.trim();
+      sheetConfig.month = parseInt(document.getElementById("sheetTargetMonth").value, 10);
+      sheetConfig.year = parseInt(document.getElementById("sheetTargetYear").value, 10);
+      sheetConfig.autoSync = document.getElementById("autoSyncCheckbox").checked;
+      localStorage.setItem(SHEET_KEY, JSON.stringify(sheetConfig));
     }
 
     function updateBaseLabel() {
-      const lbl = document.getElementById("baseRateLabel");
-      lbl.textContent = salarySettings.mode === "hourly"
-        ? "Tariffa ordinaria (€/h)"
-        : "Stipendio base fisso (€)";
+      document.getElementById("baseRateLabel").textContent =
+        salarySettings.mode === "hourly" ? "Tariffa ordinaria (€/h)" : "Stipendio base fisso (€)";
     }
 
     function getMonthKey(y, m) {
@@ -993,7 +1087,7 @@
       const t = document.getElementById("toast");
       t.textContent = msg;
       t.classList.add("show");
-      setTimeout(() => t.classList.remove("show"), 2000);
+      setTimeout(() => t.classList.remove("show"), 2200);
     }
 
     function switchTab(tabName) {
@@ -1040,11 +1134,55 @@
       switchTab("oggi");
     }
 
+    // Pay cycle 10 -> 10 helpers
+    function getPayCycleDates(endY, endM) {
+      const endDate = new Date(endY, endM, 10);
+      const startDate = new Date(endY, endM - 1, 10);
+      return { startDate, endDate };
+    }
+
+    function isDateInCurrentPayCycle(y, m, d) {
+      const target = new Date(y, m, d).getTime();
+      const { startDate, endDate } = getPayCycleDates(cycleEndYear, cycleEndMonth);
+      return target >= startDate.getTime() && target <= endDate.getTime();
+    }
+
+    function populatePayCycleSelect() {
+      const sel = document.getElementById("payCycleSelect");
+      const options = [];
+      for (let offset = -2; offset <= 4; offset++) {
+        const dt = new Date(cycleEndYear, cycleEndMonth + offset, 1);
+        const ey = dt.getFullYear();
+        const em = dt.getMonth();
+        const { startDate, endDate } = getPayCycleDates(ey, em);
+        const label = `${startDate.getDate()}/${startDate.getMonth()+1} → ${endDate.getDate()}/${endDate.getMonth()+1}/${ey}`;
+        options.push({ ey, em, label, isSelected: (ey === cycleEndYear && em === cycleEndMonth) });
+      }
+      sel.innerHTML = options.map((o, idx) =>
+        `<option value="${o.ey}-${o.em}" ${o.isSelected ? "selected" : ""}>${o.label}</option>`
+      ).join("");
+    }
+
+    function changePayCycleFromSelect() {
+      const [ey, em] = document.getElementById("payCycleSelect").value.split("-").map(Number);
+      cycleEndYear = ey;
+      cycleEndMonth = em;
+      renderSummary();
+      renderCalendar();
+    }
+
     function renderAll() {
       const now = new Date();
       document.getElementById("headerTodayStr").textContent =
         `Oggi: ${DOW_NAMES[now.getDay()]} ${now.getDate()} ${MONTH_NAMES[now.getMonth()]} ${now.getFullYear()}`;
       document.getElementById("currentMonthLabel").textContent = `${MONTH_NAMES[viewMonth]} ${viewYear}`;
+      document.getElementById("sheetUrlInput").value = sheetConfig.url || "";
+      document.getElementById("sheetTargetMonth").value = sheetConfig.month;
+      document.getElementById("sheetTargetYear").value = sheetConfig.year;
+      document.getElementById("autoSyncCheckbox").checked = !!sheetConfig.autoSync;
+      if (sheetConfig.lastSync) {
+        document.getElementById("sheetSyncStatus").textContent = `Ultimo sync: ${sheetConfig.lastSync}`;
+      }
       renderDayView();
       renderCalendar();
       renderSummary();
@@ -1056,9 +1194,7 @@
       const dateObj = new Date(viewYear, viewMonth, selectedDay);
       const dowName = DOW_NAMES[dateObj.getDay()];
 
-      document.getElementById("selectedDateFull").textContent =
-        `${dowName} ${selectedDay} ${MONTH_NAMES[viewMonth]}`;
-
+      document.getElementById("selectedDateFull").textContent = `${dowName} ${selectedDay} ${MONTH_NAMES[viewMonth]}`;
       const now = new Date();
       const isToday = (now.getFullYear() === viewYear && now.getMonth() === viewMonth && now.getDate() === selectedDay);
       document.getElementById("selectedDateTag").textContent = isToday
@@ -1072,9 +1208,7 @@
       document.getElementById("heroDesc").textContent = meta.label;
 
       const ot = parseFloat(dData.overtime) || 0;
-      document.getElementById("heroHours").textContent = ot > 0
-        ? `${meta.hours} + ${ot}h extra`
-        : `${meta.hours} ore`;
+      document.getElementById("heroHours").textContent = ot > 0 ? `${meta.hours} + ${ot}h extra` : `${meta.hours} ore`;
 
       const prolBox = document.getElementById("prolungamentoBox");
       const p2 = parseInt(dData.p2Count, 10);
@@ -1082,20 +1216,17 @@
         prolBox.innerHTML = `
           <div class="alert-box">
             <strong>⚠️ Rischio Prolungamento Pomeriggio</strong>
-            Al pomeriggio sono previsti solo <b>${p2} infermieri</b> (meno di 4). Possibile richiesta di prolungamento dopo le 13:00.
+            Al pomeriggio sono previsti solo <b>${p2} infermieri</b> (meno di 4). Possibile prolungamento dopo le 13:00.
           </div>`;
       } else if (dData.shift === "M2") {
-        prolBox.innerHTML = `
-          <div class="ok-box">
-            ✅ Copertura pomeriggio regolare (${p2} infermieri in P2).
-          </div>`;
+        prolBox.innerHTML = `<div class="ok-box">✅ Copertura pomeriggio regolare (${p2} infermieri in P2).</div>`;
       } else {
         prolBox.innerHTML = "";
       }
 
       document.getElementById("dayOtDisplay").textContent = `${ot} h`;
-
       document.getElementById("p2CountBadge").textContent = `Pom: ${p2} inf.`;
+
       const cList = document.getElementById("colleaguesList");
       if (dData.colleagues && dData.colleagues.length > 0) {
         cList.innerHTML = dData.colleagues.map(c => `<span class="colleague-chip">👤 ${c}</span>`).join("");
@@ -1112,21 +1243,19 @@
       const mData = ensureMonthExists(viewYear, viewMonth);
       const dData = mData.days[selectedDay];
       let current = parseFloat(dData.overtime) || 0;
-      current = Math.max(0, Math.round((current + delta) * 10) / 10);
-      dData.overtime = current;
+      dData.overtime = Math.max(0, Math.round((current + delta) * 10) / 10);
       saveAppData();
       renderDayView();
       renderCalendar();
       renderSummary();
-      showToast(current > 0 ? `Straordinario: ${current} ore` : "Straordinario azzerato");
+      showToast(dData.overtime > 0 ? `Straordinario: ${dData.overtime} ore` : "Straordinario azzerato");
     }
 
     function saveCurrentDayEdits() {
       const mData = ensureMonthExists(viewYear, viewMonth);
       const shiftVal = document.getElementById("editShiftSelect").value;
       const p2Val = parseInt(document.getElementById("editP2Input").value, 10);
-      const rawCols = document.getElementById("editColleaguesInput").value;
-      const colsArr = rawCols.split(",").map(s => s.trim()).filter(Boolean);
+      const colsArr = document.getElementById("editColleaguesInput").value.split(",").map(s => s.trim()).filter(Boolean);
 
       mData.days[selectedDay] = {
         ...mData.days[selectedDay],
@@ -1136,7 +1265,7 @@
       };
       saveAppData();
       renderAll();
-      showToast("Giorno aggiornato!");
+      showToast("Giorno salvato!");
     }
 
     function renderCalendar() {
@@ -1159,11 +1288,12 @@
         const dData = mData.days[d] || { shift: "", p2Count: 4, overtime: 0 };
         const meta = SHIFT_META[dData.shift] || { style: "style-OTHER" };
         const isToday = (now.getFullYear() === viewYear && now.getMonth() === viewMonth && now.getDate() === d);
+        const inCycle = isDateInCurrentPayCycle(viewYear, viewMonth, d);
         const hasRisk = (dData.shift === "M2" && dData.p2Count < 4);
         const hasOt = (parseFloat(dData.overtime) || 0) > 0;
 
         const cell = document.createElement("div");
-        cell.className = "cal-cell" + (isToday ? " today" : "");
+        cell.className = "cal-cell" + (isToday ? " today" : "") + (inCycle ? " in-cycle" : "");
         cell.onclick = () => {
           selectedDay = d;
           renderDayView();
@@ -1181,8 +1311,7 @@
     }
 
     function renderSummary() {
-      const mData = ensureMonthExists(viewYear, viewMonth);
-      document.getElementById("summaryMonthName").textContent = `${MONTH_NAMES[viewMonth]} ${viewYear}`;
+      populatePayCycleSelect();
 
       document.getElementById("calcMode").value = salarySettings.mode;
       document.getElementById("baseRateInput").value = salarySettings.baseRate;
@@ -1190,14 +1319,25 @@
       document.getElementById("nightBonusInput").value = salarySettings.nightBonus;
       updateBaseLabel();
 
+      const { startDate, endDate } = getPayCycleDates(cycleEndYear, cycleEndMonth);
+      const fmtDate = (dt) => `${String(dt.getDate()).padStart(2,"0")}/${String(dt.getMonth()+1).padStart(2,"0")}/${dt.getFullYear()}`;
+      document.getElementById("payCycleRangeLabel").textContent =
+        `Periodo: ${fmtDate(startDate)} → ${fmtDate(endDate)}`;
+
       let ordHours = 0;
       let otHours = 0;
       let countM2 = 0, countP2 = 0, countN2 = 0, countR = 0;
       const riskOrOtItems = [];
 
-      const totalD = daysInMonth(viewYear, viewMonth);
-      for (let d = 1; d <= totalD; d++) {
-        const item = mData.days[d] || { shift: "", p2Count: 4, overtime: 0 };
+      // Iterate day by day from startDate (10th of prev month) through endDate (10th of cycleEndMonth)
+      const cursor = new Date(startDate.getTime());
+      while (cursor.getTime() <= endDate.getTime()) {
+        const cy = cursor.getFullYear();
+        const cm = cursor.getMonth();
+        const cd = cursor.getDate();
+        const mObj = ensureMonthExists(cy, cm);
+        const item = mObj.days[cd] || { shift: "", p2Count: 4, overtime: 0 };
+
         const s = item.shift;
         const ot = parseFloat(item.overtime) || 0;
         otHours += ot;
@@ -1209,8 +1349,10 @@
 
         const isRisk = (s === "M2" && item.p2Count < 4);
         if (isRisk || ot > 0) {
-          riskOrOtItems.push({ day: d, shift: s, p2: item.p2Count, ot, isRisk });
+          riskOrOtItems.push({ y: cy, m: cm, d: cd, shift: s, p2: item.p2Count, ot, isRisk });
         }
+
+        cursor.setDate(cursor.getDate() + 1);
       }
 
       const totHours = ordHours + otHours;
@@ -1228,44 +1370,194 @@
       const bonusPay = countN2 * salarySettings.nightBonus;
       const totalPay = basePay + otPay + bonusPay;
 
-      const fmt = (n) => "€ " + n.toFixed(2).replace(".", ",");
-      document.getElementById("salBaseDisplay").textContent = fmt(basePay);
+      const fmtEur = (n) => "€ " + n.toFixed(2).replace(".", ",");
+      document.getElementById("salBaseDisplay").textContent = fmtEur(basePay);
       document.getElementById("salOtHrsLbl").textContent = otHours;
-      document.getElementById("salOtDisplay").textContent = fmt(otPay);
-      document.getElementById("salBonusDisplay").textContent = fmt(bonusPay);
-      document.getElementById("salTotalDisplay").textContent = fmt(totalPay);
+      document.getElementById("salOtDisplay").textContent = fmtEur(otPay);
+      document.getElementById("salBonusDisplay").textContent = fmtEur(bonusPay);
+      document.getElementById("salTotalDisplay").textContent = fmtEur(totalPay);
 
       const listContainer = document.getElementById("overtimeListContainer");
       if (riskOrOtItems.length === 0) {
-        listContainer.innerHTML = `<span style="color:var(--text-muted);">Nessun giorno a rischio prolungamento o straordinario inserito in questo mese.</span>`;
+        listContainer.innerHTML = `<span style="color:var(--text-muted);">Nessun giorno a rischio prolungamento o straordinario in questo ciclo 10→10.</span>`;
       } else {
         listContainer.innerHTML = riskOrOtItems.map(it => `
           <div class="risk-list-item">
             <div>
-              <strong>${it.day} ${MONTH_NAMES[viewMonth]} (${it.shift || "—"})</strong>
+              <strong>${it.d} ${MONTH_NAMES[it.m]} (${it.shift || "—"})</strong>
               <div style="font-size:12px; color:${it.isRisk ? '#991b1b' : '#64748b'};">
-                ${it.isRisk ? `⚠️ Solo ${it.p2} inf. al pomeriggio` : 'Straordinario manuale'}
+                ${it.isRisk ? `⚠️ Solo ${it.p2} inf. al pomeriggio` : 'Straordinario registrato'}
               </div>
             </div>
             <div class="ot-controls">
-              <button class="ot-btn" onclick="adjustDayOvertimeFromSummary(${it.day}, -0.5)">−</button>
+              <button class="ot-btn" onclick="adjustCycleOvertime(${it.y}, ${it.m}, ${it.d}, -0.5)">−</button>
               <div class="ot-val">${it.ot} h</div>
-              <button class="ot-btn" onclick="adjustDayOvertimeFromSummary(${it.day}, 0.5)">+</button>
+              <button class="ot-btn" onclick="adjustCycleOvertime(${it.y}, ${it.m}, ${it.d}, 0.5)">+</button>
             </div>
           </div>
         `).join("");
       }
     }
 
-    function adjustDayOvertimeFromSummary(dayNum, delta) {
-      const mData = ensureMonthExists(viewYear, viewMonth);
-      const dData = mData.days[dayNum];
-      let current = parseFloat(dData.overtime) || 0;
-      dData.overtime = Math.max(0, Math.round((current + delta) * 10) / 10);
+    function adjustCycleOvertime(y, m, d, delta) {
+      const mObj = ensureMonthExists(y, m);
+      const item = mObj.days[d];
+      let current = parseFloat(item.overtime) || 0;
+      item.overtime = Math.max(0, Math.round((current + delta) * 10) / 10);
       saveAppData();
       renderSummary();
       renderCalendar();
-      if (selectedDay === dayNum) renderDayView();
+      if (viewYear === y && viewMonth === m && selectedDay === d) renderDayView();
+    }
+
+    // Google Sheets URL conversion to CSV export endpoint
+    function buildCsvUrlFromSheetInput(rawUrl) {
+      if (!rawUrl) return "";
+      // Already a csv export link
+      if (rawUrl.includes("output=csv") || rawUrl.includes("/export?format=csv")) {
+        return rawUrl;
+      }
+      // Standard Google Sheets link: https://docs.google.com/spreadsheets/d/<ID>/edit...
+      const match = rawUrl.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+      if (match && match[1]) {
+        const sheetId = match[1];
+        const gidMatch = rawUrl.match(/[#&?]gid=([0-9]+)/);
+        const gidPart = gidMatch ? `&gid=${gidMatch[1]}` : "";
+        return `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv${gidPart}`;
+      }
+      return rawUrl;
+    }
+
+    function parseSimpleCSV(csvText) {
+      const rows = [];
+      let cur = [];
+      let val = "";
+      let inQuotes = false;
+      for (let i = 0; i < csvText.length; i++) {
+        const ch = csvText[i];
+        const next = csvText[i + 1];
+        if (inQuotes) {
+          if (ch === '"' && next === '"') { val += '"'; i++; }
+          else if (ch === '"') { inQuotes = false; }
+          else { val += ch; }
+        } else {
+          if (ch === '"') { inQuotes = true; }
+          else if (ch === ',') { cur.push(val.trim()); val = ""; }
+          else if (ch === '\n' || (ch === '\r' && next === '\n')) {
+            cur.push(val.trim());
+            rows.push(cur);
+            cur = [];
+            val = "";
+            if (ch === '\r') i++;
+          } else if (ch !== '\r') {
+            val += ch;
+          }
+        }
+      }
+      if (val.length > 0 || cur.length > 0) {
+        cur.push(val.trim());
+        rows.push(cur);
+      }
+      return rows;
+    }
+
+    async function saveAndSyncGoogleSheet() {
+      saveSheetConfig();
+      await syncFromGoogleSheet(false);
+    }
+
+    async function syncFromGoogleSheet(silent) {
+      const rawUrl = sheetConfig.url || document.getElementById("sheetUrlInput").value.trim();
+      const targetM = parseInt(document.getElementById("sheetTargetMonth").value, 10);
+      const targetY = parseInt(document.getElementById("sheetTargetYear").value, 10);
+      const statusEl = document.getElementById("sheetSyncStatus");
+
+      const csvUrl = buildCsvUrlFromSheetInput(rawUrl);
+      if (!csvUrl) {
+        if (!silent) showToast("Incolla prima un link Google Sheets!");
+        return;
+      }
+
+      if (!silent) statusEl.textContent = "⏳ Lettura in corso da Google Sheets...";
+
+      try {
+        const resp = await fetch(csvUrl, { cache: "no-store" });
+        if (!resp.ok) throw new Error("HTTP " + resp.status);
+        const text = await resp.text();
+        const rows = parseSimpleCSV(text);
+
+        // Locate Mattia's row and day header row (1..31)
+        let mattiaRow = null;
+        let dayHeaderRow = null;
+
+        for (const r of rows) {
+          const joined = r.join(" ").toUpperCase();
+          if (joined.includes("PIPITONE") && joined.includes("MATTIA")) {
+            mattiaRow = r;
+          }
+          // Detect day numbers row (contains at least 1, 2, 3, 4, 5)
+          const has1to5 = [1,2,3,4,5].every(n => r.some(cell => cell === String(n)));
+          if (has1to5 && !dayHeaderRow) {
+            dayHeaderRow = r;
+          }
+        }
+
+        if (!mattiaRow) {
+          throw new Error("Riga 'PIPITONE MATTIA' non trovata nel foglio");
+        }
+
+        const totalD = daysInMonth(targetY, targetM);
+        const mData = ensureMonthExists(targetY, targetM);
+        let updatedCount = 0;
+
+        // Map column index -> day number if header found, else assume sequential day columns starting after name
+        const colToDay = {};
+        if (dayHeaderRow) {
+          dayHeaderRow.forEach((cellVal, idx) => {
+            const num = parseInt(cellVal, 10);
+            if (!isNaN(num) && num >= 1 && num <= totalD) {
+              colToDay[idx] = num;
+            }
+          });
+        }
+
+        if (Object.keys(colToDay).length > 0) {
+          Object.entries(colToDay).forEach(([colIdxStr, dayNum]) => {
+            const val = (mattiaRow[parseInt(colIdxStr, 10)] || "").toUpperCase().trim();
+            const cleanShift = (val === "-" || val === "0") ? "" : val;
+            mData.days[dayNum] = {
+              ...(mData.days[dayNum] || { colleagues: [], p2Count: 4, overtime: 0 }),
+              shift: cleanShift
+            };
+            updatedCount++;
+          });
+        } else {
+          // Fallback: take shift-like tokens from mattiaRow
+          const shiftTokens = mattiaRow.filter(c => /^(M2|P2|N2|R|RN|F|FS|FSG|104|MAL|-)$/i.test(c));
+          for (let d = 1; d <= Math.min(totalD, shiftTokens.length); d++) {
+            const tok = shiftTokens[d - 1].toUpperCase();
+            mData.days[d] = {
+              ...(mData.days[d] || { colleagues: [], p2Count: 4, overtime: 0 }),
+              shift: tok === "-" ? "" : tok
+            };
+            updatedCount++;
+          }
+        }
+
+        saveAppData();
+        const nowStr = new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
+        sheetConfig.lastSync = `${MONTH_NAMES[targetM]} ${targetY} alle ${nowStr} (${updatedCount} gg)`;
+        localStorage.setItem(SHEET_KEY, JSON.stringify(sheetConfig));
+
+        viewYear = targetY;
+        viewMonth = targetM;
+        renderAll();
+        statusEl.textContent = `✅ Sincronizzato: ${sheetConfig.lastSync}`;
+        if (!silent) showToast(`Aggiornati ${updatedCount} giorni da Google Sheets!`);
+      } catch (err) {
+        statusEl.textContent = `⚠️ Impossibile leggere il foglio automaticamente (${err.message}). Verifica che il foglio sia condiviso/pubblicato sul web.`;
+        if (!silent) showToast("Errore lettura Google Sheets");
+      }
     }
 
     function importBulkMonth() {
@@ -1306,7 +1598,7 @@
     }
 
     function exportBackupJSON() {
-      const blob = new Blob([JSON.stringify({ appData, salarySettings }, null, 2)], { type: "application/json" });
+      const blob = new Blob([JSON.stringify({ appData, salarySettings, sheetConfig }, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -1328,6 +1620,9 @@
     }
 
     renderAll();
+    if (sheetConfig.autoSync && sheetConfig.url) {
+      syncFromGoogleSheet(true);
+    }
   </script>
 </body>
 </html>
