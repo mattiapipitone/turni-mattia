@@ -6,31 +6,33 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Turni Mattia" />
-  <meta name="theme-color" content="#0f172a" />
-  <title>Turni Mattia — Gestione Smart</title>
+  <meta name="theme-color" content="#070b14" />
+  <title>Turni Mattia — Dark Pro</title>
   <style>
     :root {
-      --bg: #f1f5f9;
-      --surface: #ffffff;
-      --surface-2: #f8fafc;
-      --primary: #0f172a;
-      --accent: #2563eb;
-      --text: #0f172a;
-      --text-muted: #64748b;
-      --border: #e2e8f0;
-      --m2-bg: #dbeafe;
-      --m2-text: #1e40af;
-      --p2-bg: #fef3c7;
-      --p2-text: #92400e;
-      --n2-bg: #e0e7ff;
-      --n2-text: #3730a3;
-      --r-bg: #dcfce7;
-      --r-text: #166534;
-      --warn-bg: #fee2e2;
-      --warn-text: #991b1b;
-      --warn-border: #f87171;
-      --radius: 16px;
-      --shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+      --bg: #070b14;
+      --bg-elevated: #0d1322;
+      --surface: #121a2f;
+      --surface-2: #18223d;
+      --surface-hover: #1e2b4d;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --border: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(96, 165, 250, 0.35);
+      --accent: #3b82f6;
+      --accent-glow: rgba(59, 130, 246, 0.25);
+      --emerald: #10b981;
+      --emerald-bg: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --rose: #f43f5e;
+      --rose-bg: rgba(244, 63, 94, 0.15);
+      --indigo: #818cf8;
+      --indigo-bg: rgba(129, 140, 248, 0.15);
+      --radius: 18px;
+      --radius-sm: 12px;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
     }
 
     * {
@@ -42,67 +44,72 @@
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg);
+      background: radial-gradient(circle at top right, #111c38 0%, var(--bg) 55%);
       color: var(--text);
-      padding-bottom: calc(84px + env(safe-area-inset-bottom));
-      line-height: 1.4;
+      min-height: 100vh;
+      padding-bottom: calc(92px + env(safe-area-inset-bottom));
+      line-height: 1.45;
     }
 
+    /* Top Header */
     .app-header {
-      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
-      color: #fff;
+      background: rgba(10, 15, 29, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
       padding: calc(14px + env(safe-area-inset-top)) 16px 14px;
       position: sticky;
       top: 0;
       z-index: 30;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.15);
     }
 
     .header-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
     }
 
     .app-title {
       font-size: 17px;
       font-weight: 700;
       letter-spacing: -0.2px;
+      color: #fff;
     }
 
     .app-subtitle {
       font-size: 12px;
       color: #93c5fd;
-      margin-top: 1px;
+      margin-top: 2px;
     }
 
     .header-actions {
       display: flex;
-      gap: 6px;
+      gap: 7px;
       align-items: center;
     }
 
-    .sync-pill {
-      background: rgba(255,255,255,0.16);
-      color: #fff;
-      border: 1px solid rgba(255,255,255,0.25);
-      padding: 6px 10px;
+    .pill-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 11px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
+      transition: all 0.15s ease;
     }
 
-    .today-pill {
-      background: #3b82f6;
+    .pill-btn:active {
+      transform: scale(0.96);
+    }
+
+    .pill-btn.primary {
+      background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
+      border-color: transparent;
       color: #fff;
-      border: none;
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
+      box-shadow: 0 4px 14px var(--accent-glow);
     }
 
     .month-bar {
@@ -110,18 +117,19 @@
       align-items: center;
       justify-content: space-between;
       margin-top: 12px;
-      background: rgba(255,255,255,0.12);
-      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
       padding: 6px 10px;
     }
 
     .month-btn {
-      background: rgba(255,255,255,0.15);
-      border: none;
-      color: #fff;
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
       font-size: 18px;
       font-weight: 600;
       cursor: pointer;
@@ -134,23 +142,32 @@
       font-size: 15px;
       font-weight: 700;
       text-transform: capitalize;
+      color: #f8fafc;
     }
 
+    /* Main Container */
     .container {
-      max-width: 540px;
+      max-width: 560px;
       margin: 0 auto;
       padding: 14px;
     }
 
     .view {
       display: none;
+      animation: fadeIn 0.2s ease;
     }
     .view.active {
       display: block;
     }
 
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards */
     .card {
-      background: var(--surface);
+      background: linear-gradient(180deg, rgba(22, 32, 58, 0.92) 0%, rgba(15, 23, 42, 0.96) 100%);
       border-radius: var(--radius);
       padding: 16px;
       margin-bottom: 14px;
@@ -159,34 +176,36 @@
     }
 
     .card-title {
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.7px;
       color: var(--text-muted);
-      margin-bottom: 10px;
+      margin-bottom: 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
     }
 
+    /* Day Nav */
     .day-nav {
       display: flex;
       align-items: center;
       justify-content: space-between;
       margin-bottom: 14px;
-      background: var(--surface-2);
+      background: var(--surface);
       padding: 8px 10px;
-      border-radius: 12px;
+      border-radius: 14px;
       border: 1px solid var(--border);
     }
 
     .day-nav button {
-      background: #fff;
+      background: var(--surface-2);
       border: 1px solid var(--border);
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
       font-size: 18px;
       font-weight: 700;
       color: var(--text);
@@ -200,81 +219,137 @@
     .day-nav-date {
       font-size: 16px;
       font-weight: 700;
+      color: #fff;
     }
 
     .day-nav-tag {
       font-size: 11px;
-      color: var(--accent);
+      color: #60a5fa;
       font-weight: 600;
+      margin-top: 1px;
     }
 
+    /* Shift Hero */
     .shift-hero {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 14px;
-      border-radius: 14px;
+      padding: 16px;
+      border-radius: 16px;
       margin-bottom: 12px;
+      border: 1px solid transparent;
     }
 
     .shift-code {
-      font-size: 28px;
+      font-size: 30px;
       font-weight: 800;
       line-height: 1;
+      letter-spacing: -0.5px;
     }
 
     .shift-desc {
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 600;
-      margin-top: 4px;
+      margin-top: 5px;
+      opacity: 0.92;
     }
 
     .shift-hours-badge {
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
-      padding: 6px 10px;
-      border-radius: 10px;
-      background: rgba(255,255,255,0.75);
+      padding: 7px 11px;
+      border-radius: 11px;
+      background: rgba(7, 11, 20, 0.55);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: #f8fafc;
+      white-space: nowrap;
     }
 
-    .style-M2 { background: var(--m2-bg); color: var(--m2-text); }
-    .style-P2 { background: var(--p2-bg); color: var(--p2-text); }
-    .style-N2 { background: var(--n2-bg); color: var(--n2-text); }
-    .style-R, .style-RN { background: var(--r-bg); color: var(--r-text); }
-    .style-OTHER { background: #f1f5f9; color: #334155; }
+    .style-M2 {
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.28) 0%, rgba(29, 78, 216, 0.14) 100%);
+      border-color: rgba(96, 165, 250, 0.4);
+      color: #bfdbfe;
+    }
+    .style-P2 {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.26) 0%, rgba(180, 83, 9, 0.14) 100%);
+      border-color: rgba(251, 191, 36, 0.4);
+      color: #fde68a;
+    }
+    .style-N2 {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.28) 0%, rgba(67, 56, 202, 0.14) 100%);
+      border-color: rgba(165, 180, 252, 0.4);
+      color: #e0e7ff;
+    }
+    .style-R, .style-RN {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.24) 0%, rgba(5, 150, 105, 0.12) 100%);
+      border-color: rgba(52, 211, 153, 0.38);
+      color: #a7f3d0;
+    }
+    .style-OTHER {
+      background: var(--surface-2);
+      border-color: var(--border);
+      color: var(--text-muted);
+    }
 
+    /* Alert & Info Boxes */
     .alert-box {
-      background: var(--warn-bg);
-      border: 1.5px solid var(--warn-border);
-      color: var(--warn-text);
-      border-radius: 12px;
-      padding: 12px;
+      background: var(--rose-bg);
+      border: 1px solid rgba(244, 63, 94, 0.45);
+      color: #fecdd3;
+      border-radius: 14px;
+      padding: 12px 14px;
       margin-bottom: 12px;
       font-size: 13px;
     }
 
     .alert-box strong {
       display: block;
-      font-size: 14px;
-      margin-bottom: 4px;
+      font-size: 13px;
+      color: #fda4af;
+      margin-bottom: 3px;
     }
 
     .ok-box {
-      background: #f0fdf4;
-      border: 1px solid #bbf7d0;
-      color: #166534;
-      border-radius: 12px;
+      background: var(--emerald-bg);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #a7f3d0;
+      border-radius: 14px;
       padding: 10px 12px;
       margin-bottom: 12px;
       font-size: 13px;
       font-weight: 500;
     }
 
+    .reminder-strip {
+      background: rgba(59, 130, 246, 0.12);
+      border: 1px solid rgba(96, 165, 250, 0.28);
+      border-radius: 14px;
+      padding: 11px 13px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .reminder-badge {
+      background: rgba(59, 130, 246, 0.22);
+      color: #93c5fd;
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 11px;
+    }
+
+    /* Overtime Inline */
     .ot-inline {
-      background: #fffbeb;
-      border: 1px solid #fde68a;
-      border-radius: 12px;
-      padding: 10px 12px;
+      background: var(--amber-bg);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 14px;
+      padding: 11px 13px;
       margin-bottom: 12px;
       display: flex;
       align-items: center;
@@ -283,9 +358,9 @@
     }
 
     .ot-inline-label {
-      font-size: 12px;
-      font-weight: 600;
-      color: #92400e;
+      font-size: 13px;
+      font-weight: 700;
+      color: #fcd34d;
     }
 
     .ot-controls {
@@ -295,47 +370,169 @@
     }
 
     .ot-btn {
-      background: #f59e0b;
+      background: #d97706;
       color: #fff;
       border: none;
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
       font-size: 16px;
       font-weight: 700;
       cursor: pointer;
     }
 
     .ot-val {
-      min-width: 44px;
+      min-width: 46px;
       text-align: center;
-      font-weight: 700;
+      font-weight: 800;
       font-size: 14px;
-      color: #78350f;
+      color: #fde68a;
     }
 
+    /* Colleagues */
     .colleague-chip {
       display: inline-block;
       background: var(--surface-2);
       border: 1px solid var(--border);
-      padding: 6px 10px;
+      color: #e2e8f0;
+      padding: 6px 11px;
       border-radius: 999px;
-      font-size: 13px;
-      font-weight: 500;
+      font-size: 12px;
+      font-weight: 600;
       margin: 4px 6px 0 0;
     }
 
+    /* Timbrature (Stamp Section) */
+    .clock-live {
+      text-align: center;
+      padding: 16px 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      margin-bottom: 14px;
+    }
+
+    .clock-digits {
+      font-size: 34px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: #fff;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .clock-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .stamp-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .stamp-btn {
+      border: none;
+      border-radius: 15px;
+      padding: 15px 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.12s ease;
+    }
+
+    .stamp-btn:active {
+      transform: scale(0.97);
+    }
+
+    .stamp-in {
+      background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.28);
+    }
+
+    .stamp-out {
+      background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(59, 130, 246, 0.28);
+    }
+
+    .stamp-status-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .stamp-status-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 10px 12px;
+    }
+
+    .stamp-status-lbl {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .stamp-status-time {
+      font-size: 16px;
+      font-weight: 800;
+      color: #fff;
+      margin-top: 2px;
+    }
+
+    .stamp-log-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .stamp-log-item:last-child {
+      border-bottom: none;
+    }
+
+    .badge-in {
+      background: var(--emerald-bg);
+      color: #6ee7b7;
+      padding: 3px 8px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .badge-out {
+      background: rgba(59, 130, 246, 0.2);
+      color: #93c5fd;
+      padding: 3px 8px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    /* Forms */
     .form-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin-top: 10px;
+      margin-top: 8px;
     }
 
     .form-group {
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 5px;
     }
 
     .form-group.full {
@@ -351,25 +548,31 @@
     select, input, textarea {
       width: 100%;
       padding: 10px 12px;
-      border-radius: 10px;
+      border-radius: 12px;
       border: 1px solid var(--border);
       font-size: 14px;
       font-family: inherit;
-      background: #fff;
+      background: var(--surface-2);
       color: var(--text);
     }
 
+    select:focus, input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
     .btn-primary {
-      background: var(--accent);
+      background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
       color: #fff;
       border: none;
-      padding: 11px 16px;
-      border-radius: 12px;
+      padding: 12px 16px;
+      border-radius: 13px;
       font-size: 14px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
       width: 100%;
-      margin-top: 10px;
+      margin-top: 12px;
+      box-shadow: 0 4px 16px var(--accent-glow);
     }
 
     .btn-secondary {
@@ -383,6 +586,7 @@
       cursor: pointer;
     }
 
+    /* Calendar Grid */
     .cal-weekdays {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
@@ -390,20 +594,20 @@
       font-size: 11px;
       font-weight: 700;
       color: var(--text-muted);
-      margin-bottom: 6px;
+      margin-bottom: 8px;
     }
 
     .cal-grid {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
-      gap: 5px;
+      gap: 6px;
     }
 
     .cal-cell {
-      aspect-ratio: 1 / 1.15;
-      border-radius: 10px;
+      aspect-ratio: 1 / 1.18;
+      border-radius: 12px;
       border: 1px solid var(--border);
-      background: #fff;
+      background: var(--surface-2);
       padding: 4px;
       display: flex;
       flex-direction: column;
@@ -420,23 +624,24 @@
     }
 
     .cal-cell.today {
-      border: 2px solid var(--accent);
-      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+      border: 2px solid #60a5fa;
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
     }
 
     .cal-cell.in-cycle {
-      background: #f8fbff;
+      background: rgba(30, 41, 69, 0.92);
     }
 
     .cal-num {
       font-size: 12px;
       font-weight: 700;
+      color: #e2e8f0;
     }
 
     .cal-badge {
       font-size: 11px;
       font-weight: 800;
-      padding: 2px 5px;
+      padding: 2px 4px;
       border-radius: 6px;
       width: 100%;
       text-align: center;
@@ -444,28 +649,29 @@
 
     .cal-dot-warn {
       position: absolute;
-      top: 3px;
-      right: 3px;
+      top: 4px;
+      right: 4px;
       width: 7px;
       height: 7px;
       border-radius: 50%;
-      background: #dc2626;
+      background: #fb7185;
     }
 
     .cal-dot-ot {
       position: absolute;
-      top: 3px;
-      left: 3px;
+      top: 4px;
+      left: 4px;
       width: 7px;
       height: 7px;
       border-radius: 50%;
-      background: #f59e0b;
+      background: #fbbf24;
     }
 
+    /* Summary & Salary */
     .cycle-banner {
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      color: #1e3a8a;
+      background: rgba(59, 130, 246, 0.14);
+      border: 1px solid rgba(96, 165, 250, 0.3);
+      color: #bfdbfe;
       border-radius: 12px;
       padding: 10px 12px;
       font-size: 12px;
@@ -482,21 +688,21 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .stat-box {
       background: var(--surface-2);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 8px;
+      border-radius: 13px;
+      padding: 11px 8px;
       text-align: center;
     }
 
     .stat-val {
       font-size: 18px;
       font-weight: 800;
-      color: var(--primary);
+      color: #fff;
     }
 
     .stat-lbl {
@@ -507,9 +713,10 @@
     }
 
     .salary-highlight {
-      background: linear-gradient(135deg, #065f46 0%, #047857 100%);
-      color: #fff;
-      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(6, 95, 70, 0.55) 0%, rgba(4, 120, 87, 0.35) 100%);
+      border: 1px solid rgba(52, 211, 153, 0.4);
+      color: #ecfdf5;
+      border-radius: 16px;
       padding: 16px;
       margin-bottom: 12px;
     }
@@ -518,16 +725,17 @@
       display: flex;
       justify-content: space-between;
       font-size: 13px;
-      padding: 4px 0;
-      border-bottom: 1px solid rgba(255,255,255,0.15);
+      padding: 5px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
     }
 
     .salary-row:last-child {
       border-bottom: none;
-      padding-top: 8px;
+      padding-top: 9px;
       margin-top: 4px;
-      font-size: 17px;
+      font-size: 18px;
       font-weight: 800;
+      color: #6ee7b7;
     }
 
     .risk-list-item {
@@ -545,25 +753,27 @@
 
     .sheet-status {
       font-size: 12px;
-      padding: 8px 10px;
-      border-radius: 10px;
+      padding: 9px 11px;
+      border-radius: 11px;
       background: var(--surface-2);
       border: 1px solid var(--border);
-      margin-top: 8px;
+      margin-top: 10px;
       color: var(--text-muted);
     }
 
+    /* Bottom Navigation (5 tabs) */
     .bottom-nav {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(10px);
+      background: rgba(10, 15, 29, 0.94);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       border-top: 1px solid var(--border);
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
+      grid-template-columns: repeat(5, 1fr);
+      padding: 7px 2px calc(8px + env(safe-area-inset-bottom));
       z-index: 40;
     }
 
@@ -574,28 +784,29 @@
       flex-direction: column;
       align-items: center;
       gap: 3px;
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 600;
-      color: var(--text-muted);
+      color: var(--text-dim);
       cursor: pointer;
     }
 
     .nav-item.active {
-      color: var(--accent);
+      color: #60a5fa;
     }
 
     .nav-icon {
-      font-size: 20px;
+      font-size: 18px;
       line-height: 1;
     }
 
     .toast {
       position: fixed;
-      bottom: 85px;
+      bottom: 88px;
       left: 50%;
       transform: translateX(-50%);
-      background: #0f172a;
-      color: #fff;
+      background: #1e293b;
+      border: 1px solid rgba(96, 165, 250, 0.45);
+      color: #f8fafc;
       padding: 10px 16px;
       border-radius: 999px;
       font-size: 13px;
@@ -604,7 +815,9 @@
       pointer-events: none;
       transition: opacity 0.25s;
       z-index: 60;
-      white-space: nowrap;
+      max-width: 92vw;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
     }
 
     .toast.show {
@@ -621,8 +834,8 @@
         <div class="app-subtitle" id="headerTodayStr">Caricamento data...</div>
       </div>
       <div class="header-actions">
-        <button class="sync-pill" onclick="syncFromGoogleSheet(false)" title="Sincronizza da Google Sheets">↻ Sheet</button>
-        <button class="today-pill" onclick="jumpToRealToday()">Oggi</button>
+        <button class="pill-btn" onclick="syncFromGoogleSheet(false)">↻ Sheet</button>
+        <button class="pill-btn primary" onclick="jumpToRealToday()">Oggi</button>
       </div>
     </div>
     <div class="month-bar">
@@ -655,10 +868,15 @@
 
         <div id="prolungamentoBox"></div>
 
+        <div id="dayRemindersInfo" class="reminder-strip">
+          <span>🔔 Avvisi timbratura (-3 min / +3 min)</span>
+          <span class="reminder-badge" id="dayReminderTimes">Nessun orario</span>
+        </div>
+
         <div class="ot-inline">
           <div>
             <div class="ot-inline-label">⏱️ Straordinario / Prolungamento</div>
-            <div style="font-size:11px; color:#92400e;">Aggiungi ore extra fatte oggi</div>
+            <div style="font-size:11px; color:#fde68a; opacity:0.85;">Aggiungi ore extra fatte</div>
           </div>
           <div class="ot-controls">
             <button class="ot-btn" onclick="adjustOvertime(-0.5)">−</button>
@@ -669,13 +887,13 @@
 
         <div class="card-title">
           <span>👥 Colleghi in turno con te</span>
-          <span id="p2CountBadge" style="font-size:11px; color:#2563eb;"></span>
+          <span id="p2CountBadge" style="font-size:11px; color:#60a5fa;"></span>
         </div>
         <div id="colleaguesList"></div>
       </div>
 
       <div class="card">
-        <div class="card-title">✏️ Modifica turno di questo giorno</div>
+        <div class="card-title">✏️ Modifica turno del giorno</div>
         <div class="form-grid">
           <div class="form-group">
             <label for="editShiftSelect">Turno</label>
@@ -704,12 +922,80 @@
       </div>
     </section>
 
-    <!-- TAB 2: CALENDARIO -->
+    <!-- TAB 2: TIMBRATURE & PROMEMORIA -->
+    <section id="view-timbra" class="view">
+      <div class="card">
+        <div class="card-title">
+          <span>🪪 Promemoria Timbratura</span>
+          <span id="stampDayLabel" style="color:#60a5fa; font-size:11px;"></span>
+        </div>
+
+        <div class="clock-live">
+          <div class="clock-digits" id="liveClockDigits">00:00:00</div>
+          <div class="clock-sub" id="liveClockDate">Data odierna</div>
+        </div>
+
+        <div class="stamp-status-row">
+          <div class="stamp-status-box">
+            <div class="stamp-status-lbl">🟢 Ultima Entrata</div>
+            <div class="stamp-status-time" id="lastEntryTime">— — : — —</div>
+          </div>
+          <div class="stamp-status-box">
+            <div class="stamp-status-lbl">🔵 Ultima Uscita</div>
+            <div class="stamp-status-time" id="lastExitTime">— — : — —</div>
+          </div>
+        </div>
+
+        <div class="stamp-grid">
+          <button class="stamp-btn stamp-in" onclick="recordStamp('ENTRATA')">
+            <span>▶ TIMBRA ENTRATA</span>
+            <span style="font-size:11px; opacity:0.9;">Conferma ingresso</span>
+          </button>
+          <button class="stamp-btn stamp-out" onclick="recordStamp('USCITA')">
+            <span>■ TIMBRA USCITA</span>
+            <span style="font-size:11px; opacity:0.9;">Conferma uscita</span>
+          </button>
+        </div>
+
+        <div id="activeAlertsBanner" class="reminder-strip" style="margin-bottom:0;">
+          <span id="nextReminderText">Calcolo finestre -3 min / +3 min...</span>
+          <button class="pill-btn" onclick="enableBrowserNotifications()">🔔 Attiva notifiche</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>📜 Registro Timbrature del Giorno</span>
+          <button class="pill-btn" style="padding:4px 9px; font-size:11px; color:#fda4af;" onclick="clearTodayStamps()">Svuota oggi</button>
+        </div>
+        <div id="stampLogList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">⏰ Finestre Avviso (-3 min / +3 min)</div>
+        <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">
+          L'app ti avvisa <b>3 minuti prima</b> e <b>3 minuti dopo</b> l'ingresso e l'uscita del turno attivo (o degli orari impostati qui sotto).
+        </p>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="customStartInput">Orario Ingresso (opz.)</label>
+            <input type="time" id="customStartInput" onchange="saveCustomShiftTimes()" />
+          </div>
+          <div class="form-group">
+            <label for="customEndInput">Orario Uscita (opz.)</label>
+            <input type="time" id="customEndInput" onchange="saveCustomShiftTimes()" />
+          </div>
+        </div>
+        <div id="reminderScheduleList" style="margin-top:10px; font-size:12px; color:#cbd5e1;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: CALENDARIO -->
     <section id="view-calendario" class="view">
       <div class="card">
         <div class="card-title">
           <span>📅 Griglia Mensile</span>
-          <span style="font-size:11px; font-weight:500;">Tocca un giorno per i dettagli</span>
+          <span style="font-size:11px; font-weight:500;">Tocca un giorno</span>
         </div>
         <div class="cal-weekdays">
           <div>Lun</div><div>Mar</div><div>Mer</div><div>Gio</div><div>Ven</div><div>Sab</div><div>Dom</div>
@@ -723,17 +1009,17 @@
       </div>
     </section>
 
-    <!-- TAB 3: RIEPILOGO & STIPENDIO (CICLO 10 -> 10) -->
+    <!-- TAB 4: RIEPILOGO & STIPENDIO (10 -> 10) -->
     <section id="view-riepilogo" class="view">
       <div class="card">
         <div class="card-title">
           <span>📊 Ciclo Paga (10 → 10)</span>
-          <select id="payCycleSelect" style="width:auto; padding:4px 8px; font-size:12px;" onchange="changePayCycleFromSelect()"></select>
+          <select id="payCycleSelect" style="width:auto; padding:5px 8px; font-size:12px;" onchange="changePayCycleFromSelect()"></select>
         </div>
 
         <div class="cycle-banner">
           <span id="payCycleRangeLabel">Periodo: 10/11/2026 → 10/12/2026</span>
-          <span style="color:#1d4ed8;">Paga giorno 10</span>
+          <span style="color:#60a5fa;">Paga giorno 10</span>
         </div>
 
         <div class="stats-grid">
@@ -741,12 +1027,12 @@
             <div class="stat-val" id="statOrdHours">0 h</div>
             <div class="stat-lbl">Ore Ordinarie</div>
           </div>
-          <div class="stat-box" style="background:#fffbeb; border-color:#fde68a;">
-            <div class="stat-val" id="statOtHours" style="color:#b45309;">0 h</div>
+          <div class="stat-box" style="background:rgba(245,158,11,0.1); border-color:rgba(245,158,11,0.3);">
+            <div class="stat-val" id="statOtHours" style="color:#fbbf24;">0 h</div>
             <div class="stat-lbl">Straordinari</div>
           </div>
-          <div class="stat-box" style="background:#eff6ff; border-color:#bfdbfe;">
-            <div class="stat-val" id="statTotHours" style="color:#1d4ed8;">0 h</div>
+          <div class="stat-box" style="background:rgba(59,130,246,0.12); border-color:rgba(59,130,246,0.35);">
+            <div class="stat-val" id="statTotHours" style="color:#93c5fd;">0 h</div>
             <div class="stat-lbl">Totale Ore</div>
           </div>
         </div>
@@ -766,9 +1052,8 @@
         </div>
       </div>
 
-      <!-- Calcolo Stipendio -->
       <div class="card">
-        <div class="card-title">💶 Stima Stipendio (Periodo 10 → 10)</div>
+        <div class="card-title">💶 Stima Stipendio (10 → 10)</div>
         <div class="salary-highlight">
           <div class="salary-row">
             <span>Base / Ore ordinarie:</span>
@@ -811,19 +1096,18 @@
         </div>
       </div>
 
-      <!-- Prolungamenti & Straordinari nel ciclo 10 -> 10 -->
       <div class="card">
         <div class="card-title">⚠️ Prolungamenti & Straordinari (10 → 10)</div>
         <div id="overtimeListContainer" style="font-size:13px;"></div>
       </div>
     </section>
 
-    <!-- TAB 4: GOOGLE SHEETS AUTO-SYNC & NUOVI MESI -->
+    <!-- TAB 5: GOOGLE SHEETS & MESI -->
     <section id="view-gestione" class="view">
       <div class="card">
         <div class="card-title">☁️ Sincronizzazione Automatica Google Sheets</div>
-        <p style="font-size:13px; color:var(--text-muted); margin-bottom:10px;">
-          Incolla il link del tuo foglio Google (o il link CSV pubblicato tramite <i>File &gt; Condividi &gt; Pubblica sul web &gt; CSV</i>). L'app leggerà in automatico la riga di <b>PIPITONE MATTIA</b> e i giorni del mese.
+        <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">
+          Incolla il link del foglio Google Sheets o del CSV pubblicato. L'app legge la riga di <b>PIPITONE MATTIA</b> e aggiorna il mese scelto.
         </p>
         <div class="form-grid">
           <div class="form-group full">
@@ -852,13 +1136,13 @@
             <input type="number" id="sheetTargetYear" value="2026" min="2025" max="2035" />
           </div>
           <div class="form-group full">
-            <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+            <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:#e2e8f0;">
               <input type="checkbox" id="autoSyncCheckbox" style="width:auto;" onchange="saveSheetConfig()" />
               <span>Aggiorna automaticamente all'apertura dell'app</span>
             </label>
           </div>
         </div>
-        <button class="btn-primary" onclick="saveAndSyncGoogleSheet()">Salva link e leggi turni in automatico</button>
+        <button class="btn-primary" onclick="saveAndSyncGoogleSheet()">Salva link e sincronizza ora</button>
         <div id="sheetSyncStatus" class="sheet-status">Nessun collegamento Google Sheets configurato.</div>
       </div>
 
@@ -887,11 +1171,11 @@
             <input type="number" id="importYear" value="2027" min="2025" max="2035" />
           </div>
           <div class="form-group full">
-            <label for="bulkShiftsInput">Sequenza turni (dal giorno 1 in poi — usa "-" per giorni vuoti)</label>
+            <label for="bulkShiftsInput">Sequenza turni (dal giorno 1 — usa "-" per vuoti)</label>
             <textarea id="bulkShiftsInput" rows="3" placeholder="Es: M2, M2, P2, N2, RN, R, M2, P2..."></textarea>
           </div>
           <div class="form-group full">
-            <label for="bulkP2Input">Opzionale: N° infermieri pomeriggio per ogni giorno</label>
+            <label for="bulkP2Input">Opzionale: N° infermieri pomeriggio per giorno</label>
             <input type="text" id="bulkP2Input" placeholder="Default: 4 infermieri" />
           </div>
         </div>
@@ -902,7 +1186,7 @@
         <div class="card-title">💾 Backup e Ripristino</div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button class="btn-secondary" style="flex:1;" onclick="exportBackupJSON()">Esporta Backup</button>
-          <button class="btn-secondary" style="flex:1; color:#dc2626;" onclick="resetAllData()">Ripristina Dic 2026</button>
+          <button class="btn-secondary" style="flex:1; color:#fda4af;" onclick="resetAllData()">Ripristina Dic 2026</button>
         </div>
       </div>
     </section>
@@ -912,6 +1196,10 @@
     <button class="nav-item active" data-tab="oggi" onclick="switchTab('oggi')">
       <span class="nav-icon">📋</span>
       <span>Oggi</span>
+    </button>
+    <button class="nav-item" data-tab="timbra" onclick="switchTab('timbra')">
+      <span class="nav-icon">🪪</span>
+      <span>Timbra</span>
     </button>
     <button class="nav-item" data-tab="calendario" onclick="switchTab('calendario')">
       <span class="nav-icon">📅</span>
@@ -930,9 +1218,11 @@
   <div id="toast" class="toast">Salvato!</div>
 
   <script>
-    const STORAGE_KEY = "turni_mattia_app_v3";
-    const SALARY_KEY = "turni_mattia_salary_v3";
-    const SHEET_KEY = "turni_mattia_sheet_v3";
+    const STORAGE_KEY = "turni_mattia_app_v4";
+    const SALARY_KEY = "turni_mattia_salary_v4";
+    const SHEET_KEY = "turni_mattia_sheet_v4";
+    const STAMPS_KEY = "turni_mattia_stamps_v4";
+    const CUSTOM_TIMES_KEY = "turni_mattia_custom_times_v4";
 
     const MONTH_NAMES = [
       "Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno",
@@ -942,15 +1232,15 @@
     const DOW_NAMES = ["Domenica", "Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato"];
 
     const SHIFT_META = {
-      "M2": { label: "Mattina (07:00 - 13:00)", hours: 6, style: "style-M2" },
-      "P2": { label: "Pomeriggio (13:00 - 19:00)", hours: 6, style: "style-P2" },
-      "N2": { label: "Notte (19:00 - 07:00)", hours: 12, style: "style-N2" },
-      "R":  { label: "Riposo", hours: 0, style: "style-R" },
-      "RN": { label: "Riposo Smonto Notte", hours: 0, style: "style-RN" },
-      "F":  { label: "Ferie", hours: 0, style: "style-R" },
-      "104":{ label: "Permesso Legge 104", hours: 0, style: "style-OTHER" },
-      "MAL":{ label: "Malattia", hours: 0, style: "style-OTHER" },
-      "":   { label: "Nessun turno assegnato", hours: 0, style: "style-OTHER" }
+      "M2": { label: "Mattina (07:00 - 13:00)", start: "07:00", end: "13:00", hours: 6, style: "style-M2" },
+      "P2": { label: "Pomeriggio (13:00 - 19:00)", start: "13:00", end: "19:00", hours: 6, style: "style-P2" },
+      "N2": { label: "Notte (19:00 - 07:00)", start: "19:00", end: "07:00", hours: 12, style: "style-N2" },
+      "R":  { label: "Riposo", start: null, end: null, hours: 0, style: "style-R" },
+      "RN": { label: "Riposo Smonto Notte", start: null, end: null, hours: 0, style: "style-RN" },
+      "F":  { label: "Ferie", start: null, end: null, hours: 0, style: "style-R" },
+      "104":{ label: "Permesso Legge 104", start: null, end: null, hours: 0, style: "style-OTHER" },
+      "MAL":{ label: "Malattia", start: null, end: null, hours: 0, style: "style-OTHER" },
+      "":   { label: "Nessun turno assegnato", start: null, end: null, hours: 0, style: "style-OTHER" }
     };
 
     const INITIAL_DEC_2026 = {
@@ -996,14 +1286,15 @@
     let appData = loadAppData();
     let salarySettings = loadSalarySettings();
     let sheetConfig = loadSheetConfig();
+    let stampsData = loadStampsData(); // keyed by YYYY-MM-DD -> array of { type, time, ts }
+    let customTimes = loadCustomTimes();
+    let firedAlerts = new Set();
 
     const realNow = new Date();
     let viewYear = realNow.getFullYear();
     let viewMonth = realNow.getMonth();
     let selectedDay = realNow.getDate();
 
-    // Pay cycle is defined by its ending date (day 10 of cycleEndYear / cycleEndMonth)
-    // Example: if today is Dec 8, 2026, current pay cycle ends Dec 10, 2026 (from Nov 10 to Dec 10).
     let cycleEndYear = realNow.getFullYear();
     let cycleEndMonth = realNow.getDate() <= 10 ? realNow.getMonth() : (realNow.getMonth() + 1) % 12;
     if (realNow.getDate() > 10 && realNow.getMonth() === 11) {
@@ -1057,6 +1348,35 @@
       localStorage.setItem(SHEET_KEY, JSON.stringify(sheetConfig));
     }
 
+    function loadStampsData() {
+      try {
+        const raw = localStorage.getItem(STAMPS_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return {};
+    }
+
+    function saveStampsData() {
+      localStorage.setItem(STAMPS_KEY, JSON.stringify(stampsData));
+    }
+
+    function loadCustomTimes() {
+      try {
+        const raw = localStorage.getItem(CUSTOM_TIMES_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { start: "", end: "" };
+    }
+
+    function saveCustomShiftTimes() {
+      customTimes.start = document.getElementById("customStartInput").value;
+      customTimes.end = document.getElementById("customEndInput").value;
+      localStorage.setItem(CUSTOM_TIMES_KEY, JSON.stringify(customTimes));
+      renderStampView();
+      renderDayView();
+      showToast("Orari promemoria salvati");
+    }
+
     function updateBaseLabel() {
       document.getElementById("baseRateLabel").textContent =
         salarySettings.mode === "hourly" ? "Tariffa ordinaria (€/h)" : "Stipendio base fisso (€)";
@@ -1064,6 +1384,10 @@
 
     function getMonthKey(y, m) {
       return `${y}-${String(m + 1).padStart(2, "0")}`;
+    }
+
+    function getDateKey(y, m, d) {
+      return `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
     }
 
     function daysInMonth(y, m) {
@@ -1087,7 +1411,7 @@
       const t = document.getElementById("toast");
       t.textContent = msg;
       t.classList.add("show");
-      setTimeout(() => t.classList.remove("show"), 2200);
+      setTimeout(() => t.classList.remove("show"), 2600);
     }
 
     function switchTab(tabName) {
@@ -1097,6 +1421,7 @@
       document.querySelector(`.nav-item[data-tab="${tabName}"]`).classList.add("active");
       if (tabName === "calendario") renderCalendar();
       if (tabName === "riepilogo") renderSummary();
+      if (tabName === "timbra") renderStampView();
     }
 
     function changeMonth(delta) {
@@ -1123,6 +1448,7 @@
         return;
       }
       renderDayView();
+      renderStampView();
     }
 
     function jumpToRealToday() {
@@ -1134,7 +1460,186 @@
       switchTab("oggi");
     }
 
-    // Pay cycle 10 -> 10 helpers
+    // Reminder windows (-3 min and +3 min around start & end)
+    function formatMinutesToHHMM(totalMins) {
+      const minsInDay = 24 * 60;
+      const norm = ((totalMins % minsInDay) + minsInDay) % minsInDay;
+      const hh = String(Math.floor(norm / 60)).padStart(2, "0");
+      const mm = String(norm % 60).padStart(2, "0");
+      return `${hh}:${mm}`;
+    }
+
+    function hhmmToMinutes(hhmm) {
+      if (!hhmm || !hhmm.includes(":")) return null;
+      const [h, m] = hhmm.split(":").map(Number);
+      if (isNaN(h) || isNaN(m)) return null;
+      return h * 60 + m;
+    }
+
+    function getShiftTimesForDay(y, m, d) {
+      const mData = ensureMonthExists(y, m);
+      const dData = mData.days[d] || { shift: "" };
+      const meta = SHIFT_META[dData.shift] || {};
+      const startStr = customTimes.start || meta.start || null;
+      const endStr = customTimes.end || meta.end || null;
+      return { shift: dData.shift, startStr, endStr };
+    }
+
+    function getReminderEventsForDay(y, m, d) {
+      const { shift, startStr, endStr } = getShiftTimesForDay(y, m, d);
+      const events = [];
+      const sMin = hhmmToMinutes(startStr);
+      const eMin = hhmmToMinutes(endStr);
+
+      if (sMin !== null) {
+        events.push({
+          id: `${y}-${m}-${d}-in-pre`,
+          label: `Ingresso (${startStr}) -3 min`,
+          time: formatMinutesToHHMM(sMin - 3),
+          mins: ((sMin - 3) % 1440 + 1440) % 1440,
+          type: "ENTRATA"
+        });
+        events.push({
+          id: `${y}-${m}-${d}-in-post`,
+          label: `Ingresso (${startStr}) +3 min`,
+          time: formatMinutesToHHMM(sMin + 3),
+          mins: ((sMin + 3) % 1440 + 1440) % 1440,
+          type: "ENTRATA"
+        });
+      }
+      if (eMin !== null) {
+        events.push({
+          id: `${y}-${m}-${d}-out-pre`,
+          label: `Uscita (${endStr}) -3 min`,
+          time: formatMinutesToHHMM(eMin - 3),
+          mins: ((eMin - 3) % 1440 + 1440) % 1440,
+          type: "USCITA"
+        });
+        events.push({
+          id: `${y}-${m}-${d}-out-post`,
+          label: `Uscita (${endStr}) +3 min`,
+          time: formatMinutesToHHMM(eMin + 3),
+          mins: ((eMin + 3) % 1440 + 1440) % 1440,
+          type: "USCITA"
+        });
+      }
+      return { shift, startStr, endStr, events };
+    }
+
+    function enableBrowserNotifications() {
+      if (!("Notification" in window)) {
+        showToast("Notifiche browser non supportate su questo dispositivo");
+        return;
+      }
+      Notification.requestPermission().then(perm => {
+        if (perm === "granted") {
+          showToast("Notifiche attivate! Avvisi attivi a -3/+3 min");
+          new Notification("Turni Mattia", {
+            body: "Notifiche promemoria timbratura (-3 min / +3 min) attive."
+          });
+        } else {
+          showToast("Permesso notifiche non concesso: useremo avvisi in-app");
+        }
+      });
+    }
+
+    function triggerReminderAlert(ev) {
+      if (firedAlerts.has(ev.id)) return;
+      firedAlerts.add(ev.id);
+      const msg = `🔔 Promemoria ${ev.type}: ${ev.label} (ore ${ev.time})`;
+      showToast(msg);
+      if ("Notification" in window && Notification.permission === "granted") {
+        try {
+          new Notification("Promemoria Timbratura — Turni Mattia", { body: `${ev.label} (${ev.time})` });
+        } catch (e) {}
+      }
+    }
+
+    function tickClockAndReminders() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, "0");
+      const mm = String(now.getMinutes()).padStart(2, "0");
+      const ss = String(now.getSeconds()).padStart(2, "0");
+
+      const clockEl = document.getElementById("liveClockDigits");
+      const dateEl = document.getElementById("liveClockDate");
+      if (clockEl) clockEl.textContent = `${hh}:${mm}:${ss}`;
+      if (dateEl) dateEl.textContent = `${DOW_NAMES[now.getDay()]} ${now.getDate()} ${MONTH_NAMES[now.getMonth()]} ${now.getFullYear()}`;
+
+      // Check real today's reminder events (-3 min and +3 min)
+      const nowMins = now.getHours() * 60 + now.getMinutes();
+      const { events } = getReminderEventsForDay(now.getFullYear(), now.getMonth(), now.getDate());
+      for (const ev of events) {
+        if (ev.mins === nowMins) {
+          triggerReminderAlert(ev);
+        }
+      }
+    }
+
+    // Stamp actions
+    function recordStamp(type) {
+      const now = new Date();
+      const dKey = getDateKey(viewYear, viewMonth, selectedDay);
+      const timeStr = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+      if (!stampsData[dKey]) stampsData[dKey] = [];
+      stampsData[dKey].push({
+        type,
+        time: timeStr,
+        ts: now.toISOString()
+      });
+      saveStampsData();
+      renderStampView();
+      showToast(`✅ Timbratura ${type} registrata alle ${timeStr}`);
+    }
+
+    function clearTodayStamps() {
+      const dKey = getDateKey(viewYear, viewMonth, selectedDay);
+      delete stampsData[dKey];
+      saveStampsData();
+      renderStampView();
+      showToast("Timbrature del giorno svuotate");
+    }
+
+    function renderStampView() {
+      const dKey = getDateKey(viewYear, viewMonth, selectedDay);
+      const list = stampsData[dKey] || [];
+      document.getElementById("stampDayLabel").textContent = `${selectedDay} ${MONTH_NAMES[viewMonth]}`;
+      document.getElementById("customStartInput").value = customTimes.start || "";
+      document.getElementById("customEndInput").value = customTimes.end || "";
+
+      const lastIn = [...list].reverse().find(x => x.type === "ENTRATA");
+      const lastOut = [...list].reverse().find(x => x.type === "USCITA");
+      document.getElementById("lastEntryTime").textContent = lastIn ? lastIn.time : "— — : — —";
+      document.getElementById("lastExitTime").textContent = lastOut ? lastOut.time : "— — : — —";
+
+      const logEl = document.getElementById("stampLogList");
+      if (list.length === 0) {
+        logEl.innerHTML = `<span style="font-size:13px; color:var(--text-muted);">Nessuna timbratura salvata per questo giorno.</span>`;
+      } else {
+        logEl.innerHTML = [...list].reverse().map(item => `
+          <div class="stamp-log-item">
+            <span class="${item.type === 'ENTRATA' ? 'badge-in' : 'badge-out'}">${item.type}</span>
+            <strong style="color:#fff; font-size:15px;">${item.time}</strong>
+          </div>
+        `).join("");
+      }
+
+      const { startStr, endStr, events } = getReminderEventsForDay(viewYear, viewMonth, selectedDay);
+      const remListEl = document.getElementById("reminderScheduleList");
+      const nextTextEl = document.getElementById("nextReminderText");
+
+      if (events.length === 0) {
+        remListEl.innerHTML = `<span style="color:var(--text-muted);">Nessun orario ingresso/uscita per questo giorno (es. Riposo o vuoto). Puoi impostarlo sopra.</span>`;
+        nextTextEl.textContent = "Nessun orario turno oggi";
+      } else {
+        remListEl.innerHTML = events.map(ev =>
+          `<div style="padding:4px 0; border-bottom:1px solid var(--border);">• <b>${ev.time}</b> — ${ev.label}</div>`
+        ).join("");
+        nextTextEl.textContent = `Ingresso ${startStr || "—"} • Uscita ${endStr || "—"} (±3 min)`;
+      }
+    }
+
+    // Pay cycle 10 -> 10
     function getPayCycleDates(endY, endM) {
       const endDate = new Date(endY, endM, 10);
       const startDate = new Date(endY, endM - 1, 10);
@@ -1158,7 +1663,7 @@
         const label = `${startDate.getDate()}/${startDate.getMonth()+1} → ${endDate.getDate()}/${endDate.getMonth()+1}/${ey}`;
         options.push({ ey, em, label, isSelected: (ey === cycleEndYear && em === cycleEndMonth) });
       }
-      sel.innerHTML = options.map((o, idx) =>
+      sel.innerHTML = options.map(o =>
         `<option value="${o.ey}-${o.em}" ${o.isSelected ? "selected" : ""}>${o.label}</option>`
       ).join("");
     }
@@ -1184,6 +1689,7 @@
         document.getElementById("sheetSyncStatus").textContent = `Ultimo sync: ${sheetConfig.lastSync}`;
       }
       renderDayView();
+      renderStampView();
       renderCalendar();
       renderSummary();
     }
@@ -1223,6 +1729,10 @@
       } else {
         prolBox.innerHTML = "";
       }
+
+      const { startStr, endStr, events } = getReminderEventsForDay(viewYear, viewMonth, selectedDay);
+      document.getElementById("dayReminderTimes").textContent =
+        events.length > 0 ? events.map(e => e.time).join(" • ") : "Nessun orario";
 
       document.getElementById("dayOtDisplay").textContent = `${ot} h`;
       document.getElementById("p2CountBadge").textContent = `Pom: ${p2} inf.`;
@@ -1297,6 +1807,7 @@
         cell.onclick = () => {
           selectedDay = d;
           renderDayView();
+          renderStampView();
           switchTab("oggi");
         };
 
@@ -1329,7 +1840,6 @@
       let countM2 = 0, countP2 = 0, countN2 = 0, countR = 0;
       const riskOrOtItems = [];
 
-      // Iterate day by day from startDate (10th of prev month) through endDate (10th of cycleEndMonth)
       const cursor = new Date(startDate.getTime());
       while (cursor.getTime() <= endDate.getTime()) {
         const cy = cursor.getFullYear();
@@ -1384,8 +1894,8 @@
         listContainer.innerHTML = riskOrOtItems.map(it => `
           <div class="risk-list-item">
             <div>
-              <strong>${it.d} ${MONTH_NAMES[it.m]} (${it.shift || "—"})</strong>
-              <div style="font-size:12px; color:${it.isRisk ? '#991b1b' : '#64748b'};">
+              <strong style="color:#fff;">${it.d} ${MONTH_NAMES[it.m]} (${it.shift || "—"})</strong>
+              <div style="font-size:12px; color:${it.isRisk ? '#fda4af' : '#94a3b8'};">
                 ${it.isRisk ? `⚠️ Solo ${it.p2} inf. al pomeriggio` : 'Straordinario registrato'}
               </div>
             </div>
@@ -1410,14 +1920,12 @@
       if (viewYear === y && viewMonth === m && selectedDay === d) renderDayView();
     }
 
-    // Google Sheets URL conversion to CSV export endpoint
+    // Google Sheets sync
     function buildCsvUrlFromSheetInput(rawUrl) {
       if (!rawUrl) return "";
-      // Already a csv export link
       if (rawUrl.includes("output=csv") || rawUrl.includes("/export?format=csv")) {
         return rawUrl;
       }
-      // Standard Google Sheets link: https://docs.google.com/spreadsheets/d/<ID>/edit...
       const match = rawUrl.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
       if (match && match[1]) {
         const sheetId = match[1];
@@ -1486,7 +1994,6 @@
         const text = await resp.text();
         const rows = parseSimpleCSV(text);
 
-        // Locate Mattia's row and day header row (1..31)
         let mattiaRow = null;
         let dayHeaderRow = null;
 
@@ -1495,7 +2002,6 @@
           if (joined.includes("PIPITONE") && joined.includes("MATTIA")) {
             mattiaRow = r;
           }
-          // Detect day numbers row (contains at least 1, 2, 3, 4, 5)
           const has1to5 = [1,2,3,4,5].every(n => r.some(cell => cell === String(n)));
           if (has1to5 && !dayHeaderRow) {
             dayHeaderRow = r;
@@ -1510,7 +2016,6 @@
         const mData = ensureMonthExists(targetY, targetM);
         let updatedCount = 0;
 
-        // Map column index -> day number if header found, else assume sequential day columns starting after name
         const colToDay = {};
         if (dayHeaderRow) {
           dayHeaderRow.forEach((cellVal, idx) => {
@@ -1532,7 +2037,6 @@
             updatedCount++;
           });
         } else {
-          // Fallback: take shift-like tokens from mattiaRow
           const shiftTokens = mattiaRow.filter(c => /^(M2|P2|N2|R|RN|F|FS|FSG|104|MAL|-)$/i.test(c));
           for (let d = 1; d <= Math.min(totalD, shiftTokens.length); d++) {
             const tok = shiftTokens[d - 1].toUpperCase();
@@ -1555,7 +2059,7 @@
         statusEl.textContent = `✅ Sincronizzato: ${sheetConfig.lastSync}`;
         if (!silent) showToast(`Aggiornati ${updatedCount} giorni da Google Sheets!`);
       } catch (err) {
-        statusEl.textContent = `⚠️ Impossibile leggere il foglio automaticamente (${err.message}). Verifica che il foglio sia condiviso/pubblicato sul web.`;
+        statusEl.textContent = `⚠️ Errore lettura foglio (${err.message}). Verifica permessi di condivisione/pubblicazione.`;
         if (!silent) showToast("Errore lettura Google Sheets");
       }
     }
@@ -1598,7 +2102,7 @@
     }
 
     function exportBackupJSON() {
-      const blob = new Blob([JSON.stringify({ appData, salarySettings, sheetConfig }, null, 2)], { type: "application/json" });
+      const blob = new Blob([JSON.stringify({ appData, salarySettings, sheetConfig, stampsData, customTimes }, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -1620,6 +2124,8 @@
     }
 
     renderAll();
+    tickClockAndReminders();
+    setInterval(tickClockAndReminders, 1000);
     if (sheetConfig.autoSync && sheetConfig.url) {
       syncFromGoogleSheet(true);
     }
