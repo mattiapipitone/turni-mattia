@@ -1159,10 +1159,6 @@
       #view-oggi.active { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(320px, .88fr); gap: 0 18px; align-items: start; }
       #view-oggi > .screen-heading, #view-oggi > .day-selector { grid-column: 1 / -1; }
       #view-oggi > .today-focus, #view-oggi > .today-edit-panel { min-width: 0; }
-      #view-timbra.active { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(290px, .95fr); gap: 0 18px; align-items: start; }
-      #view-timbra > .screen-heading { grid-column: 1 / -1; }
-      #view-timbra > .panel:nth-child(2) { grid-column: 1; grid-row: 2 / span 2; }
-      #view-timbra > .panel:nth-child(3), #view-timbra > .panel:nth-child(4) { grid-column: 2; }
       #view-calendario > .panel { padding: 24px; }
       #view-calendario .cal-grid { gap: 9px; }
       #view-calendario .cal-day { aspect-ratio: 1 / .68; padding: 10px; }
@@ -1218,6 +1214,714 @@
       *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
     }
 
+
+    /* ===== Workbench redesign 2026: nuova struttura visiva completa ===== */
+    :root {
+      --bg: #0b100f;
+      --surface: #121917;
+      --surface-elevated: #18211e;
+      --surface-interactive: #202c27;
+      --surface-hover: #283831;
+      --text: #f2f5f2;
+      --text-secondary: #bdc9c1;
+      --text-muted: #829189;
+      --text-dim: #5e6d65;
+      --border: rgba(209, 224, 214, .13);
+      --border-subtle: rgba(209, 224, 214, .075);
+      --border-accent: rgba(121, 218, 172, .38);
+      --brand: #83e0b2;
+      --brand-deep: #50bd89;
+      --brand-glow: rgba(110, 211, 159, .13);
+      --emerald: #73d6a5;
+      --emerald-soft: rgba(115, 214, 165, .11);
+      --emerald-border: rgba(115, 214, 165, .25);
+      --amber: #e6b76c;
+      --amber-soft: rgba(230, 183, 108, .11);
+      --amber-border: rgba(230, 183, 108, .27);
+      --rose: #ee8b91;
+      --rose-soft: rgba(238, 139, 145, .10);
+      --rose-border: rgba(238, 139, 145, .27);
+      --violet: #baa3ee;
+      --violet-soft: rgba(186, 163, 238, .10);
+      --violet-border: rgba(186, 163, 238, .26);
+      --radius-lg: 23px;
+      --radius-md: 16px;
+      --radius-sm: 11px;
+      --shadow-card: 0 18px 48px rgba(0,0,0,.18);
+    }
+
+    html { background: var(--bg); scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      background-image: radial-gradient(ellipse at 86% 0%, rgba(84, 139, 105, .09), transparent 34%),
+                        radial-gradient(ellipse at 5% 90%, rgba(80, 110, 90, .045), transparent 30%);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 14px;
+      line-height: 1.55;
+      padding-bottom: 32px;
+    }
+    button, input, select, textarea { font: inherit; }
+    button { transition: transform .18s ease, background .18s ease, border-color .18s ease, color .18s ease; }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--brand); outline-offset: 3px;
+    }
+
+    /* Desktop application frame: fixed left navigation + working canvas */
+    .app-header {
+      position: fixed; top: 0; left: 254px; right: 0; z-index: 25;
+      min-height: 94px; padding: 18px 34px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 24px;
+      background: rgba(12, 17, 15, .92); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+      border-bottom: 1px solid var(--border); box-shadow: 0 7px 30px rgba(0,0,0,.08);
+    }
+    .header-top { flex: 1; min-width: 0; }
+    .brand-mark { gap: 13px; }
+    .brand-icon {
+      width: 42px; height: 42px; border-radius: 14px; background: var(--brand); color: #10251b;
+      font-size: 13px; letter-spacing: -.5px; box-shadow: none;
+    }
+    .app-title { font-size: 15px; font-weight: 750; letter-spacing: -.35px; }
+    .app-subtitle { margin-top: 2px; color: var(--text-muted); font-size: 11px; letter-spacing: .02em; }
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .action-chip { min-height: 38px; padding: 8px 13px; border-radius: 11px; border: 1px solid var(--border); background: #161f1b; color: var(--text-secondary); font-size: 12px; }
+    .action-chip:hover { background: var(--surface-hover); border-color: var(--border-accent); }
+    .action-chip.accent { background: var(--brand); color: #10271c; border-color: transparent; font-weight: 750; }
+    .period-strip { width: auto; margin: 0; padding: 0; border: 0; background: transparent; gap: 12px; }
+    .period-current { min-width: 120px; }
+    .period-label { font-size: 12px; font-weight: 700; color: var(--text-secondary); letter-spacing: .01em; }
+    .period-nav-btn { width: 32px; height: 32px; border-radius: 10px; background: #151e1a; color: var(--text-secondary); border: 1px solid var(--border); }
+    .period-nav-btn:hover { background: var(--surface-hover); color: var(--brand); }
+
+    .dock-nav {
+      position: fixed; z-index: 40; left: 16px; top: 16px; bottom: 16px; width: 218px;
+      transform: none; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 7px;
+      padding: 18px 12px 14px; border: 1px solid var(--border); border-radius: 23px;
+      background: rgba(17, 24, 21, .98); box-shadow: 0 22px 60px rgba(0,0,0,.24); overflow: hidden;
+    }
+    .nav-brand { display: flex; align-items: center; gap: 11px; padding: 5px 8px 22px; margin-bottom: 7px; border-bottom: 1px solid var(--border); }
+    .nav-brand .brand-icon { width: 40px; height: 40px; flex-shrink: 0; }
+    .nav-brand strong { display: block; font-size: 15px; line-height: 1.3; letter-spacing: -.3px; }
+    .nav-brand span { display: block; margin-top: 4px; color: var(--text-muted); font-size: 8px; font-weight: 800; letter-spacing: .14em; }
+    .nav-section-label { padding: 8px 12px 4px; color: var(--text-dim); font-size: 9px; font-weight: 800; letter-spacing: .15em; }
+    .dock-btn {
+      width: 100%; min-height: 46px; display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 13px;
+      padding: 10px 12px; border: 1px solid transparent; border-radius: 13px; background: transparent;
+      color: #9baaa1; font-size: 12px; font-weight: 600; text-align: left; letter-spacing: 0;
+    }
+    .dock-btn:hover { background: #1b2620; color: var(--text); }
+    .dock-btn.active { color: #d7ffe8; background: rgba(121, 218, 172, .12); border-color: rgba(121, 218, 172, .20); box-shadow: none; }
+    .dock-icon { width: 25px; height: 25px; display: inline-flex; flex: 0 0 25px; align-items: center; justify-content: center; margin: 0; font-size: 19px; line-height: 1; color: currentColor; }
+    .nav-footer { display: flex; align-items: center; gap: 8px; margin-top: auto; padding: 14px 9px 5px; border-top: 1px solid var(--border); color: var(--text-muted); font-size: 10px; line-height: 1.45; }
+    .nav-footer-dot { width: 7px; height: 7px; flex: 0 0 7px; border-radius: 50%; background: var(--brand); box-shadow: 0 0 0 4px rgba(131,224,178,.09); }
+
+    .container { width: min(1120px, calc(100% - 308px)); max-width: none; margin: 0 30px 0 284px; padding: 126px 10px 45px; }
+    .view { display: none; animation: viewAppear .24s ease both; }
+    .view.active { display: block; }
+    @keyframes viewAppear { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    .screen-heading { margin: 0 0 26px; padding: 0; }
+    .screen-kicker { display: flex; align-items: center; gap: 9px; margin-bottom: 10px; color: var(--brand); font-size: 10px; font-weight: 850; letter-spacing: .15em; }
+    .kicker-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--brand); box-shadow: 0 0 0 5px rgba(131,224,178,.08); }
+    .screen-heading h1 { margin: 0; color: var(--text); font-size: clamp(29px, 3.2vw, 39px); font-weight: 760; line-height: 1.14; letter-spacing: -1.25px; }
+    .screen-heading p { max-width: 680px; margin-top: 10px; color: var(--text-muted); font-size: 13px; }
+
+    .panel { padding: 23px; margin-bottom: 17px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: linear-gradient(145deg, rgba(24,33,29,.97), rgba(17,24,21,.98)); box-shadow: var(--shadow-card); }
+    .panel-header { display: flex; align-items: center; justify-content: space-between; gap: 15px; margin-bottom: 17px; }
+    .panel-title { display: block; color: var(--text); font-size: 15px; font-weight: 750; letter-spacing: -.2px; }
+    .panel-meta { color: var(--text-muted); font-size: 11px; }
+    .panel-helper { margin-top: 5px; max-width: 640px; color: var(--text-muted); font-size: 11px; line-height: 1.5; }
+    .panel-symbol { display: grid; width: 38px; height: 38px; place-items: center; border: 1px solid var(--border); border-radius: 12px; color: var(--brand); background: var(--surface-elevated); font-size: 17px; }
+    .section-overline { margin-bottom: 12px; color: var(--text-muted); font-size: 9px; font-weight: 850; letter-spacing: .15em; }
+    .divider { width: 100%; height: 1px; margin: 20px 0; background: var(--border); }
+
+    .day-selector { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: 0 0 17px; padding: 13px 16px; border: 1px solid var(--border); border-radius: 17px; background: rgba(20,29,24,.82); }
+    .day-readout { flex: 1; text-align: left; }
+    .day-readout-title { color: var(--text); font-size: 14px; font-weight: 750; text-transform: capitalize; letter-spacing: -.15px; }
+    .day-readout-sub { margin-top: 2px; color: var(--text-muted); font-size: 10px; font-weight: 700; letter-spacing: .08em; }
+    .day-arrow { width: 34px; height: 34px; flex: 0 0 34px; border: 1px solid var(--border); border-radius: 11px; background: #202a24; color: var(--text-secondary); font-size: 19px; }
+    .day-arrow:hover { border-color: var(--brand); background: var(--brand-glow); color: var(--brand); }
+
+    .today-dashboard-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(250px, .75fr); gap: 17px; align-items: stretch; }
+    .today-focus, .overtime-panel { margin-bottom: 17px; }
+    .today-focus { padding: 24px; }
+    .shift-banner { min-height: 145px; display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 24px 26px; border-radius: 19px; border: 1px solid var(--border); background: #1a2420; box-shadow: none; }
+    .shift-banner-main { display: flex; flex-direction: column; align-items: flex-start; }
+    .shift-code { font-size: 49px; line-height: 1; font-weight: 800; letter-spacing: -2px; }
+    .shift-name { margin-top: 11px; color: #c1ccc4; font-size: 12px; font-weight: 600; }
+    .shift-pill { padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border); background: rgba(0,0,0,.12); color: var(--text); font-size: 12px; font-weight: 750; white-space: nowrap; }
+    .tone-M2 { border-left: 4px solid #78d6a0 !important; }
+    .tone-M2 .shift-code { color: #8be2af; }
+    .tone-P2 { border-left: 4px solid #e1ba76 !important; }
+    .tone-P2 .shift-code { color: #e8c27e; }
+    .tone-N2 { border-left: 4px solid #a9a0f4 !important; }
+    .tone-N2 .shift-code { color: #b5abf7; }
+    .tone-R, .tone-RN { border-left: 4px solid #7f9187 !important; }
+    .tone-R .shift-code, .tone-RN .shift-code { color: #c2cec5; }
+    .tone-OTHER { border-left: 4px solid #779b8a !important; }
+    .today-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0 5px; }
+    .today-fact { padding: 13px 15px; border-radius: 13px; background: #131b17; border: 1px solid var(--border-subtle); }
+    .fact-label { display: block; margin-bottom: 4px; color: var(--text-muted); font-size: 10px; }
+    .today-fact strong { display: block; color: var(--text); font-size: 12px; font-weight: 750; }
+    .notice-danger, .notice-ok { margin: 13px 0; padding: 11px 13px; border-radius: 12px; font-size: 11px; line-height: 1.55; }
+    .notice-danger { background: var(--rose-soft); border: 1px solid var(--rose-border); color: #f2b4b7; }
+    .notice-ok { background: var(--emerald-soft); border: 1px solid var(--emerald-border); color: #9ce8bd; }
+    .notice-danger strong { display: block; margin-bottom: 2px; }
+    .active-team-block { margin-top: 22px; padding-top: 19px; border-top: 1px solid var(--border); }
+    .active-team-block .panel-header { margin-bottom: 11px; }
+    .text-action { border: 0; padding: 7px 0; background: transparent; color: var(--brand); font-size: 11px; font-weight: 750; white-space: nowrap; }
+    .text-action:hover { color: #b1f5d0; transform: translateX(2px); }
+    .chip-group { display: flex; flex-wrap: wrap; gap: 7px; }
+    .staff-pill { display: inline-flex; align-items: center; gap: 7px; padding: 7px 10px; border: 1px solid rgba(131,224,178,.16); border-radius: 10px; background: rgba(131,224,178,.075); color: #d5e9dd; font-size: 11px; font-weight: 600; }
+    .staff-pill::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--brand); }
+    .empty-roster { color: var(--text-muted); font-size: 12px; }
+
+    .overtime-panel { display: flex; flex-direction: column; min-height: 100%; }
+    .ot-card-heading { display: flex; align-items: center; gap: 12px; }
+    .ot-icon { display: grid; place-items: center; width: 43px; height: 43px; border-radius: 14px; background: rgba(230,183,108,.12); color: #e6be7c; font-size: 24px; }
+    .ot-card-heading h2 { font-size: 16px; letter-spacing: -.35px; }
+    .ot-card-heading p { margin-top: 4px; color: var(--text-muted); font-size: 11px; line-height: 1.45; }
+    .ot-total { display: flex; align-items: baseline; gap: 8px; margin: 30px 0 22px; }
+    .ot-total span { color: var(--text); font-size: 42px; font-weight: 780; letter-spacing: -1.5px; line-height: 1; }
+    .ot-total small { color: var(--text-muted); font-size: 12px; }
+    .stepper { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .stepper-large { margin-top: auto; padding: 8px; border: 1px solid var(--border); border-radius: 14px; background: #111815; }
+    .step-btn { display: grid; place-items: center; width: 39px; height: 39px; border-radius: 11px; background: #27342c; color: var(--brand); border: 1px solid var(--border); font-size: 21px; font-weight: 500; }
+    .step-btn:hover { background: var(--brand); color: #10251a; }
+    .stepper-caption { color: var(--text-muted); font-size: 10px; text-align: center; }
+    .overtime-footnote { margin-top: 13px; color: var(--text-muted); font-size: 10px; }
+
+    .edit-panel { margin-top: 1px; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
+    .field { min-width: 0; display: flex; flex-direction: column; gap: 7px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { color: var(--text-secondary); font-size: 11px; font-weight: 700; }
+    .field input, .field select, .field textarea, input[type="text"], input[type="number"], input[type="url"], select, textarea {
+      width: 100%; min-width: 0; border: 1px solid #344139; border-radius: 12px; background: #101713; color: var(--text);
+      padding: 12px 13px; min-height: 44px; outline: none; font-size: 12px; box-shadow: none;
+    }
+    .field textarea { resize: vertical; line-height: 1.55; }
+    .field input:focus, .field select:focus, .field textarea:focus, input:focus, select:focus, textarea:focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(131,224,178,.08); }
+    .field input::placeholder, .field textarea::placeholder { color: #66756c; }
+    select { color-scheme: dark; }
+    .btn-save { width: auto; min-height: 46px; display: inline-flex; align-items: center; justify-content: center; gap: 20px; margin-top: 17px; padding: 12px 17px; border: 1px solid transparent; border-radius: 12px; background: var(--brand); color: #10251a; font-size: 12px; font-weight: 800; box-shadow: none; }
+    .btn-save:hover { background: #a4f0c6; transform: translateY(-1px); }
+    .btn-ghost { min-height: 42px; padding: 10px 12px; border-radius: 11px; border: 1px solid var(--border); background: #1a241e; color: var(--text-secondary); font-size: 11px; font-weight: 700; }
+    .btn-ghost:hover { background: var(--surface-hover); border-color: var(--border-accent); }
+
+    /* Shift roster page */
+    .team-intro { display: flex; align-items: flex-start; gap: 15px; padding: 20px 22px; }
+    .team-intro-mark { display: grid; flex: 0 0 43px; width: 43px; height: 43px; place-items: center; border-radius: 14px; background: var(--brand-glow); color: var(--brand); font-size: 22px; }
+    .team-intro h2 { margin: 1px 0 5px; font-size: 15px; letter-spacing: -.2px; }
+    .team-intro p { max-width: 780px; color: var(--text-muted); font-size: 11px; line-height: 1.65; }
+    .team-roster-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; gap: 15px; }
+    .roster-card { min-width: 0; display: flex; flex-direction: column; padding: 18px; border: 1px solid var(--border); border-radius: 20px; background: linear-gradient(150deg, #18211d, #121916); box-shadow: var(--shadow-card); }
+    .roster-card.is-current { border-color: rgba(131,224,178,.42); box-shadow: 0 0 0 1px rgba(131,224,178,.08), var(--shadow-card); }
+    .roster-card-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .roster-icon { display: grid; flex: 0 0 38px; width: 38px; height: 38px; place-items: center; border-radius: 13px; background: rgba(131,224,178,.10); color: #9be8ba; font-size: 19px; }
+    .roster-afternoon .roster-icon { background: rgba(230,183,108,.11); color: #e7c181; }
+    .roster-night .roster-icon { background: rgba(186,163,238,.12); color: #c6b5f2; }
+    .roster-heading-text { min-width: 0; flex: 1; }
+    .roster-heading-text h2 { color: var(--text); font-size: 14px; font-weight: 760; letter-spacing: -.2px; }
+    .roster-heading-text span { display: block; margin-top: 2px; color: var(--text-muted); font-size: 10px; }
+    .roster-code { padding: 5px 7px; border-radius: 8px; border: 1px solid var(--border); color: var(--text-secondary); font-size: 10px; font-weight: 800; }
+    .roster-status { align-self: flex-start; margin: 14px 0 12px; padding: 5px 8px; border-radius: 7px; background: #202a24; color: var(--text-muted); font-size: 9px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+    .roster-card.is-current .roster-status { background: rgba(131,224,178,.12); color: var(--brand); }
+    .roster-preview { display: flex; flex-wrap: wrap; gap: 5px; min-height: 30px; margin-bottom: 14px; }
+    .roster-person-chip { display: inline-block; max-width: 100%; padding: 5px 8px; border: 1px solid var(--border-subtle); border-radius: 8px; background: rgba(255,255,255,.025); color: #d2ddd5; font-size: 10px; line-height: 1.35; overflow-wrap: anywhere; }
+    .roster-empty-note { align-self: center; color: var(--text-muted); font-size: 10px; font-style: italic; }
+    .roster-field { margin-top: auto; }
+    .roster-field textarea { min-height: 92px; }
+    .roster-count { display: flex; justify-content: space-between; gap: 8px; padding-top: 12px; margin-top: 12px; border-top: 1px solid var(--border); color: var(--text-muted); font-size: 9px; }
+    .roster-count span:first-child { color: var(--text-secondary); font-weight: 750; }
+    .roster-save-bar { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin: 17px 0; padding: 17px 20px; border: 1px solid var(--border); border-radius: 18px; background: #151e19; }
+    .roster-save-bar strong { display: block; font-size: 11px; }
+    .roster-save-bar p { margin-top: 4px; color: var(--text-muted); font-size: 10px; }
+    .roster-save-bar .btn-save { flex: 0 0 auto; margin: 0; }
+
+    /* Calendar, summary and settings use the same component language */
+    .cal-dow, .cal-grid { gap: 7px; }
+    .cal-dow { margin-bottom: 9px; color: var(--text-muted); font-size: 10px; font-weight: 800; }
+    .cal-day { min-height: 70px; padding: 9px 6px; border: 1px solid var(--border-subtle); border-radius: 13px; background: #141c18; }
+    .cal-day:hover { background: #1b2820; border-color: var(--border-accent); }
+    .cal-day.selected { border-color: var(--brand); background: rgba(131,224,178,.09); box-shadow: inset 0 0 0 1px rgba(131,224,178,.08); }
+    .cal-num { font-size: 12px; font-weight: 750; }
+    .cal-code { margin-top: 7px; padding: 3px 4px; border-radius: 6px; font-size: 9px; font-weight: 800; }
+    .metrics-row { gap: 10px; margin-bottom: 10px; }
+    .metric-card { min-width: 0; padding: 17px 13px; border: 1px solid var(--border); border-radius: 16px; background: #141c18; }
+    .metric-num { font-size: 23px; font-weight: 800; letter-spacing: -.75px; }
+    .metric-lbl { margin-top: 5px; color: var(--text-muted); font-size: 9px; letter-spacing: .04em; }
+    .payroll-card { padding: 14px 16px; margin-bottom: 18px; border: 1px solid var(--border); border-radius: 15px; background: #111815; }
+    .payroll-line { padding: 10px 0; border-bottom: 1px solid var(--border-subtle); color: var(--text-secondary); font-size: 11px; }
+    .payroll-line:last-child { padding-top: 13px; border: 0; color: var(--text); font-size: 13px; font-weight: 800; }
+    .payroll-line span:last-child { color: var(--text); font-variant-numeric: tabular-nums; }
+    .status-box { padding: 12px 13px; margin-top: 14px; border-radius: 12px; border: 1px solid var(--border); background: #111815; color: var(--text-muted); font-size: 11px; line-height: 1.55; }
+    .toast { z-index: 100; bottom: 24px; left: auto; right: 25px; max-width: min(390px, calc(100vw - 32px)); padding: 13px 17px; border: 1px solid var(--border); border-radius: 13px; background: #23332a; color: #e7fff0; box-shadow: 0 15px 42px rgba(0,0,0,.35); font-size: 12px; }
+
+    @media (max-width: 1100px) {
+      .container { width: calc(100% - 284px); margin-left: 262px; margin-right: 22px; padding-left: 0; padding-right: 0; }
+      .app-header { left: 238px; padding-left: 26px; padding-right: 24px; }
+      .dock-nav { width: 204px; }
+      .team-roster-grid { gap: 10px; }
+      .roster-card { padding: 14px; }
+      .today-dashboard-grid { grid-template-columns: minmax(0,1.3fr) minmax(220px,.7fr); }
+    }
+    @media (max-width: 820px) {
+      body { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
+      .app-header { position: sticky; top: 0; left: auto; right: auto; min-height: 0; padding: calc(12px + env(safe-area-inset-top)) 16px 12px; display: block; }
+      .header-top { width: 100%; }
+      .brand-icon { width: 38px; height: 38px; border-radius: 12px; }
+      .app-title { font-size: 13px; }
+      .app-subtitle { font-size: 9px; }
+      .header-actions { gap: 6px; }
+      .action-chip { min-height: 34px; padding: 7px 9px; font-size: 10px; }
+      .period-strip { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; }
+      .period-label { font-size: 11px; }
+      .dock-nav {
+        left: 12px; right: 12px; top: auto; bottom: max(10px, env(safe-area-inset-bottom)); width: auto; height: auto; min-height: 66px;
+        transform: none; flex-direction: row; align-items: stretch; justify-content: space-around; gap: 3px; padding: 7px 6px calc(7px + env(safe-area-inset-bottom));
+        border-radius: 19px; background: rgba(17,24,21,.97); border: 1px solid rgba(209,224,214,.16); box-shadow: 0 12px 36px rgba(0,0,0,.42);
+      }
+      .nav-brand, .nav-section-label, .nav-footer { display: none; }
+      .dock-btn { flex: 1 1 0; min-width: 0; min-height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 6px 2px 4px; border-radius: 12px; text-align: center; font-size: 9px; line-height: 1.15; }
+      .dock-icon { width: auto; height: 21px; flex: 0 0 auto; margin: 0; font-size: 18px; }
+      .container { width: min(100% - 24px, 760px); margin: 0 auto; padding: 27px 0 28px; }
+      .screen-heading { margin-bottom: 20px; }
+      .screen-heading h1 { font-size: 29px; letter-spacing: -.9px; }
+      .screen-heading p { font-size: 12px; }
+      .today-dashboard-grid { grid-template-columns: minmax(0,1fr); gap: 0; }
+      .overtime-panel { min-height: auto; }
+      .ot-total { margin: 20px 0; }
+      .stepper-large { margin-top: 0; }
+      .team-roster-grid { grid-template-columns: minmax(0,1fr); gap: 12px; }
+      .roster-card { padding: 17px; }
+      .roster-field textarea { min-height: 76px; }
+      .panel { padding: 18px; border-radius: 19px; }
+      .toast { left: 14px; right: 14px; bottom: calc(86px + env(safe-area-inset-bottom)); max-width: none; text-align: center; }
+    }
+    @media (max-width: 520px) {
+      .header-top { align-items: center; gap: 8px; }
+      .brand-mark { gap: 8px; }
+      .brand-icon { width: 34px; height: 34px; font-size: 11px; }
+      .app-title { font-size: 11px; letter-spacing: -.2px; }
+      .app-subtitle { font-size: 7.5px; letter-spacing: .01em; }
+      .header-actions { gap: 4px; }
+      .action-chip { padding: 7px 8px; font-size: 9px; }
+      .period-strip { gap: 8px; }
+      .period-nav-btn { width: 29px; height: 29px; }
+      .container { width: calc(100% - 20px); padding-top: 22px; }
+      .screen-heading h1 { font-size: 27px; }
+      .screen-kicker { font-size: 8px; }
+      .day-selector { padding: 10px 11px; gap: 9px; }
+      .day-readout-title { font-size: 12px; }
+      .day-readout-sub { font-size: 8px; }
+      .day-arrow { width: 31px; height: 31px; flex-basis: 31px; }
+      .today-focus, .overtime-panel, .edit-panel { padding: 16px; }
+      .shift-banner { min-height: 120px; padding: 19px 17px; border-radius: 16px; }
+      .shift-code { font-size: 42px; }
+      .shift-name { max-width: 190px; font-size: 10px; }
+      .shift-pill { padding: 7px 9px; font-size: 10px; }
+      .today-facts { gap: 7px; }
+      .today-fact { padding: 11px; }
+      .fact-label { font-size: 9px; }
+      .today-fact strong { font-size: 10px; }
+      .panel-header { align-items: flex-start; }
+      .panel-title { font-size: 13px; }
+      .panel-helper { font-size: 10px; }
+      .text-action { font-size: 9px; }
+      .form-grid { grid-template-columns: minmax(0,1fr); gap: 12px; }
+      .field.full { grid-column: auto; }
+      .btn-save { width: 100%; min-height: 45px; margin-top: 14px; }
+      .team-intro { align-items: flex-start; gap: 10px; padding: 15px; }
+      .team-intro-mark { width: 36px; height: 36px; flex-basis: 36px; border-radius: 11px; font-size: 18px; }
+      .team-intro h2 { font-size: 13px; }
+      .team-intro p { font-size: 10px; }
+      .roster-save-bar { align-items: stretch; flex-direction: column; padding: 15px; gap: 10px; }
+      .roster-save-bar .btn-save { width: 100%; }
+      .metrics-row { gap: 6px; }
+      .metric-card { padding: 13px 7px; }
+      .metric-num { font-size: 18px; }
+      .metric-lbl { font-size: 8px; }
+      .cal-grid, .cal-dow { gap: 4px; }
+      .cal-day { min-height: 56px; padding: 6px 3px; border-radius: 9px; }
+      .cal-num { font-size: 10px; }
+      .cal-code { font-size: 8px; }
+      .payroll-line { font-size: 10px; }
+      .dock-btn { font-size: 8px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+    }
+
+  
+
+    /* COMPLETE UI REDESIGN — editorial workspace, high-contrast forest palette */
+    :root {
+      --bg: #0b100d !important;
+      --surface: #121a15 !important;
+      --surface-elevated: #19241d !important;
+      --surface-interactive: #202e25 !important;
+      --surface-hover: #293a2f !important;
+      --text: #f0f6f1 !important;
+      --text-secondary: #b7c7bb !important;
+      --text-muted: #8d9f92 !important;
+      --text-dim: #647568 !important;
+      --border: rgba(215, 236, 218, .12) !important;
+      --border-subtle: rgba(215, 236, 218, .075) !important;
+      --border-accent: rgba(204, 255, 117, .38) !important;
+      --brand: #ccff75 !important;
+      --brand-deep: #91c83d !important;
+      --brand-glow: rgba(204, 255, 117, .12) !important;
+      --emerald: #72dfab !important;
+      --emerald-soft: rgba(114, 223, 171, .12) !important;
+      --emerald-border: rgba(114, 223, 171, .26) !important;
+      --amber: #f2c879 !important;
+      --amber-soft: rgba(242, 200, 121, .12) !important;
+      --rose: #ff8f9b !important;
+      --rose-soft: rgba(255, 143, 155, .11) !important;
+      --violet: #c1a8ff !important;
+      --radius-lg: 23px !important;
+      --radius-md: 16px !important;
+      --radius-sm: 11px !important;
+      --shadow-card: 0 18px 48px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.025) !important;
+    }
+
+    html { background: #0b100d; }
+    body {
+      background: #0b100d !important;
+      background-image: radial-gradient(ellipse 42% 34% at 72% -6%, rgba(119, 158, 91, .095), transparent 70%) !important;
+      color: var(--text) !important;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+      letter-spacing: -.012em;
+      padding-bottom: 30px !important;
+    }
+    button, input, select, textarea { font: inherit; }
+    button { letter-spacing: -.01em; }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid #ccff75 !important; outline-offset: 3px !important;
+    }
+
+    /* Left workspace rail */
+    .dock-nav {
+      position: fixed !important; z-index: 45 !important;
+      left: 18px !important; top: 18px !important; bottom: 18px !important;
+      width: 224px !important; height: auto !important; transform: none !important;
+      display: flex !important; flex-direction: column !important; align-items: stretch !important;
+      gap: 7px !important; padding: 21px 14px 14px !important;
+      background: #121a15 !important; border: 1px solid rgba(211,237,215,.11) !important;
+      border-radius: 25px !important; box-shadow: 0 22px 64px rgba(0,0,0,.24) !important;
+      overflow: hidden !important;
+    }
+    .nav-brand { display: flex !important; align-items: center !important; gap: 11px !important; padding: 2px 8px 26px !important; margin-bottom: 5px !important; border-bottom: 1px solid var(--border-subtle) !important; }
+    .nav-brand .brand-icon { width: 42px !important; height: 42px !important; border-radius: 14px !important; background: #ccff75 !important; color: #172012 !important; box-shadow: none !important; font-size: 13px !important; }
+    .nav-brand strong { display: block !important; color: #f1f8f2 !important; font-size: 13px !important; letter-spacing: -.04em !important; }
+    .nav-brand span { display: block !important; color: #718477 !important; font-size: 8px !important; letter-spacing: .13em !important; margin-top: 3px !important; }
+    .nav-section-label { display: block !important; color: #6e8173 !important; margin: 15px 11px 6px !important; font-size: 8px !important; letter-spacing: .17em !important; font-weight: 800 !important; }
+    .dock-btn {
+      display: flex !important; align-items: center !important; justify-content: flex-start !important;
+      min-width: 0 !important; min-height: 47px !important; width: 100% !important;
+      gap: 13px !important; padding: 10px 12px !important; border: 1px solid transparent !important;
+      border-radius: 13px !important; background: transparent !important; color: #9bab9f !important;
+      font-size: 12px !important; font-weight: 650 !important; line-height: 1.2 !important; text-align: left !important;
+      transition: background .18s ease, color .18s ease, border-color .18s ease !important;
+    }
+    .dock-btn:hover { background: rgba(255,255,255,.035) !important; color: #f2f7f3 !important; }
+    .dock-btn.active { color: #d7ff9a !important; background: rgba(204,255,117,.085) !important; border-color: rgba(204,255,117,.15) !important; box-shadow: inset 3px 0 0 #ccff75 !important; }
+    .dock-icon { display: inline-flex !important; align-items: center !important; justify-content: center !important; flex: 0 0 25px !important; width: 25px !important; height: 25px !important; margin: 0 !important; font-size: 19px !important; color: inherit !important; }
+    .nav-footer { display: flex !important; align-items: center !important; gap: 8px !important; margin-top: auto !important; padding: 14px 9px 5px !important; border-top: 1px solid var(--border-subtle) !important; color: #6e8273 !important; font-size: 9px !important; line-height: 1.5 !important; }
+    .nav-footer-dot { width: 7px !important; height: 7px !important; flex: 0 0 7px !important; background: #76daa1 !important; box-shadow: 0 0 0 4px rgba(118,218,161,.08) !important; }
+
+    /* Header and workspace canvas */
+    .app-header {
+      position: sticky !important; top: 0 !important; left: auto !important; z-index: 30 !important;
+      margin-left: 260px !important; width: calc(100% - 260px) !important;
+      display: flex !important; align-items: center !important; justify-content: space-between !important;
+      gap: 26px !important; padding: 22px clamp(24px, 3vw, 48px) 18px !important;
+      background: rgba(11,16,13,.89) !important; backdrop-filter: blur(20px) !important;
+      border-bottom: 1px solid rgba(215,236,218,.08) !important;
+    }
+    .header-top { flex: 1 1 auto !important; min-width: 0 !important; }
+    .brand-mark { gap: 12px !important; }
+    .brand-icon { width: 42px !important; height: 42px !important; border-radius: 14px !important; background: #ccff75 !important; color: #172012 !important; box-shadow: none !important; font-size: 13px !important; }
+    .app-title { font-size: 14px !important; font-weight: 760 !important; letter-spacing: -.045em !important; color: #f3f8f3 !important; }
+    .app-subtitle { margin-top: 4px !important; font-size: 10px !important; color: #859789 !important; letter-spacing: .01em !important; }
+    .header-actions { gap: 8px !important; }
+    .action-chip { min-height: 38px !important; padding: 0 14px !important; border-radius: 12px !important; border: 1px solid rgba(211,237,215,.13) !important; background: #151f18 !important; color: #c5d3c8 !important; font-size: 11px !important; font-weight: 720 !important; }
+    .action-chip:hover { background: #202d23 !important; border-color: rgba(211,237,215,.25) !important; }
+    .action-chip.accent { background: #ccff75 !important; border-color: #ccff75 !important; color: #192215 !important; }
+    .period-strip { flex: 0 0 auto !important; width: 205px !important; margin: 0 !important; padding: 5px !important; background: #121a15 !important; border: 1px solid rgba(211,237,215,.1) !important; border-radius: 14px !important; }
+    .period-nav-btn { width: 31px !important; height: 31px !important; border-radius: 10px !important; background: #1b261e !important; color: #d1dfd4 !important; border: 1px solid transparent !important; }
+    .period-current { flex: 1 !important; }
+    .period-label { font-size: 11px !important; font-weight: 750 !important; letter-spacing: .015em !important; }
+    .container { width: calc(100% - 260px) !important; max-width: 1480px !important; margin: 0 0 0 260px !important; padding: 36px clamp(24px, 3.2vw, 52px) 58px !important; }
+    .view { display: none; }
+    .view.active { display: block !important; animation: workspaceEnter .24s cubic-bezier(.2,.8,.2,1) both !important; }
+    #view-oggi.active { display: block !important; }
+    @keyframes workspaceEnter { from { opacity: .4; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    .screen-heading { margin: 0 0 25px !important; display: flex !important; align-items: end !important; justify-content: space-between !important; gap: 18px !important; }
+    .screen-heading:not(.screen-heading-home) { display: block !important; }
+    .screen-heading:not(.screen-heading-home) h1 { margin: 5px 0 8px !important; }
+    .screen-heading:not(.screen-heading-home) p { max-width: 650px !important; }
+    .screen-heading h1 { margin: 5px 0 8px !important; color: #f3f8f3 !important; font-size: clamp(32px, 3.1vw, 47px) !important; letter-spacing: -.075em !important; line-height: 1.02 !important; font-weight: 780 !important; }
+    .screen-heading p { max-width: 650px !important; color: #8fa294 !important; font-size: 13px !important; line-height: 1.7 !important; }
+    .screen-kicker, .section-overline { color: #8fa392 !important; font-size: 8px !important; font-weight: 850 !important; letter-spacing: .18em !important; line-height: 1.45 !important; }
+    .kicker-dot { display: inline-block !important; width: 6px !important; height: 6px !important; margin-right: 7px !important; border-radius: 2px !important; background: #ccff75 !important; vertical-align: middle !important; }
+    .heading-period { color: #ccff75 !important; }
+    .source-indicator { display: inline-flex !important; align-items: center !important; gap: 9px !important; max-width: max-content !important; padding: 10px 13px !important; color: #b3c2b7 !important; background: #141d17 !important; border: 1px solid rgba(211,237,215,.12) !important; border-radius: 12px !important; font-size: 10px !important; font-weight: 700 !important; white-space: nowrap !important; }
+    .source-indicator-dot { width: 7px !important; height: 7px !important; border-radius: 50% !important; background: #d5b66e !important; box-shadow: 0 0 0 4px rgba(213,182,110,.1) !important; }
+    .source-indicator.is-connected { color: #d5ff9f !important; border-color: rgba(204,255,117,.2) !important; background: rgba(204,255,117,.06) !important; }
+    .source-indicator.is-connected .source-indicator-dot { background: #ccff75 !important; box-shadow: 0 0 0 4px rgba(204,255,117,.11) !important; }
+
+    /* Date control */
+    .day-selector { display: flex !important; align-items: center !important; gap: 15px !important; padding: 15px 18px !important; margin: 0 0 24px !important; border: 1px solid rgba(211,237,215,.11) !important; border-radius: 17px !important; background: #121a15 !important; box-shadow: none !important; }
+    .day-arrow { width: 38px !important; height: 38px !important; flex: 0 0 38px !important; display: flex !important; align-items: center !important; justify-content: center !important; border: 1px solid rgba(211,237,215,.1) !important; border-radius: 12px !important; background: #1b261e !important; color: #e0e9e1 !important; font-size: 24px !important; cursor: pointer !important; }
+    .day-arrow:hover { background: #29382c !important; border-color: rgba(204,255,117,.3) !important; color: #ccff75 !important; }
+    .day-readout { flex: 1 !important; min-width: 0 !important; text-align: left !important; }
+    .day-readout-title { color: #f1f7f2 !important; font-size: 15px !important; font-weight: 760 !important; letter-spacing: -.035em !important; }
+    .day-readout-sub { margin-top: 3px !important; color: #7f9285 !important; font-size: 9px !important; letter-spacing: .11em !important; font-weight: 720 !important; }
+    .day-selector-actions { display: flex !important; align-items: center !important; gap: 13px !important; }
+    .day-selector .text-action { white-space: nowrap !important; }
+
+    /* Surfaces and forms */
+    .panel { padding: 24px !important; margin-bottom: 19px !important; border: 1px solid rgba(211,237,215,.1) !important; border-radius: 22px !important; background: linear-gradient(145deg, rgba(22,32,25,.96), rgba(17,25,20,.96)) !important; box-shadow: 0 16px 40px rgba(0,0,0,.12) !important; }
+    .panel-header { margin-bottom: 19px !important; gap: 16px !important; }
+    .panel-title { color: #f1f7f2 !important; font-size: 15px !important; font-weight: 760 !important; letter-spacing: -.04em !important; }
+    .panel-helper { margin-top: 5px !important; color: #819487 !important; font-size: 11px !important; line-height: 1.55 !important; }
+    .panel-symbol { display: inline-flex !important; align-items: center !important; justify-content: center !important; width: 35px !important; height: 35px !important; border-radius: 11px !important; background: rgba(204,255,117,.08) !important; color: #ccff75 !important; font-size: 17px !important; }
+    .form-grid { gap: 17px !important; grid-template-columns: repeat(2, minmax(0,1fr)) !important; }
+    .field { min-width: 0 !important; }
+    .field.full { grid-column: 1 / -1 !important; }
+    .field label { display: block !important; margin-bottom: 8px !important; color: #b3c2b7 !important; font-size: 10px !important; font-weight: 730 !important; letter-spacing: .035em !important; }
+    input:not([type=checkbox]), select, textarea { width: 100% !important; min-height: 44px !important; padding: 11px 13px !important; border: 1px solid rgba(211,237,215,.13) !important; border-radius: 12px !important; outline: none !important; background: #0e1510 !important; color: #eff7f0 !important; font-size: 12px !important; box-shadow: inset 0 1px 2px rgba(0,0,0,.13) !important; }
+    input:not([type=checkbox]):focus, select:focus, textarea:focus { border-color: rgba(204,255,117,.55) !important; box-shadow: 0 0 0 3px rgba(204,255,117,.07) !important; }
+    input::placeholder, textarea::placeholder { color: #526457 !important; }
+    select { cursor: pointer !important; }
+    input[type=checkbox] { accent-color: #ccff75 !important; }
+    .btn-save { display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 12px !important; min-height: 46px !important; padding: 0 19px !important; margin-top: 17px !important; border: 1px solid #ccff75 !important; border-radius: 13px !important; background: #ccff75 !important; color: #182215 !important; font-size: 11px !important; font-weight: 820 !important; box-shadow: 0 6px 18px rgba(204,255,117,.08) !important; cursor: pointer !important; }
+    .btn-save:hover { background: #dcffa0 !important; transform: translateY(-1px) !important; }
+    .btn-outline, .btn-ghost { display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 8px !important; min-height: 40px !important; padding: 0 13px !important; border: 1px solid rgba(211,237,215,.14) !important; border-radius: 12px !important; background: #19241c !important; color: #c3d0c6 !important; font-size: 10px !important; font-weight: 720 !important; cursor: pointer !important; }
+    .btn-outline:hover, .btn-ghost:hover { background: #253429 !important; color: #eff8ef !important; border-color: rgba(204,255,117,.24) !important; }
+    .text-action { padding: 0 !important; border: 0 !important; background: transparent !important; color: #c8fa85 !important; font-size: 10px !important; font-weight: 750 !important; cursor: pointer !important; }
+    .text-action:hover { color: #e0ffad !important; }
+    .divider { height: 1px !important; margin: 22px 0 !important; background: var(--border-subtle) !important; }
+
+    /* Team board — the primary content of Oggi */
+    .roster-board { margin-bottom: 24px !important; }
+    .roster-board-heading { display: flex !important; align-items: end !important; justify-content: space-between !important; gap: 18px !important; margin: 0 0 17px !important; }
+    .roster-board-heading h2 { margin: 6px 0 6px !important; color: #f2f8f2 !important; font-size: 23px !important; font-weight: 770 !important; letter-spacing: -.055em !important; }
+    .roster-board-heading p { color: #829588 !important; font-size: 11px !important; line-height: 1.55 !important; }
+    .btn-sync-roster { flex: 0 0 auto !important; }
+    .team-roster-grid { display: grid !important; grid-template-columns: repeat(3, minmax(0,1fr)) !important; gap: 14px !important; }
+    .roster-card { display: flex !important; flex-direction: column !important; min-width: 0 !important; min-height: 265px !important; padding: 19px !important; margin: 0 !important; border: 1px solid rgba(211,237,215,.1) !important; border-radius: 20px !important; background: #121a15 !important; box-shadow: 0 12px 30px rgba(0,0,0,.11) !important; transition: transform .18s ease, border-color .18s ease, background .18s ease !important; }
+    .roster-card:hover { transform: translateY(-2px) !important; border-color: rgba(211,237,215,.19) !important; }
+    .roster-card.is-current { border-color: rgba(204,255,117,.4) !important; background: linear-gradient(155deg, rgba(40,56,35,.76), #121a15 65%) !important; box-shadow: inset 0 0 0 1px rgba(204,255,117,.035), 0 15px 36px rgba(0,0,0,.15) !important; }
+    .roster-card-head { display: flex !important; align-items: center !important; gap: 11px !important; padding-bottom: 17px !important; border-bottom: 1px solid rgba(211,237,215,.08) !important; }
+    .roster-icon { display: flex !important; align-items: center !important; justify-content: center !important; width: 42px !important; height: 42px !important; flex: 0 0 42px !important; margin: 0 !important; border-radius: 14px !important; background: rgba(204,255,117,.1) !important; color: #d6ff9a !important; font-size: 22px !important; }
+    .roster-morning .roster-icon { background: rgba(204,255,117,.1) !important; color: #d6ff9a !important; }
+    .roster-afternoon .roster-icon { background: rgba(242,200,121,.1) !important; color: #f2c879 !important; }
+    .roster-night .roster-icon { background: rgba(193,168,255,.12) !important; color: #c1a8ff !important; }
+    .roster-heading-text { flex: 1 !important; min-width: 0 !important; }
+    .roster-heading-text h2 { color: #f0f7f1 !important; font-size: 14px !important; font-weight: 760 !important; letter-spacing: -.035em !important; }
+    .roster-heading-text span { display: block !important; margin-top: 4px !important; color: #819487 !important; font-size: 9px !important; }
+    .roster-code { padding: 6px 8px !important; border: 1px solid rgba(211,237,215,.1) !important; border-radius: 8px !important; background: rgba(255,255,255,.025) !important; color: #b3c4b8 !important; font-size: 9px !important; font-weight: 800 !important; letter-spacing: .04em !important; }
+    .roster-status { align-self: flex-start !important; margin: 14px 0 8px !important; color: #718579 !important; font-size: 8px !important; font-weight: 820 !important; letter-spacing: .13em !important; }
+    .roster-card.is-current .roster-status { color: #d0ff8d !important; }
+    .roster-preview { display: flex !important; flex-wrap: wrap !important; align-content: flex-start !important; align-items: flex-start !important; gap: 7px !important; flex: 1 1 auto !important; min-height: 86px !important; padding: 4px 0 17px !important; }
+    .roster-person-chip { display: inline-flex !important; max-width: 100% !important; padding: 8px 10px !important; border: 1px solid rgba(211,237,215,.1) !important; border-radius: 10px !important; background: #1a251d !important; color: #d9e7dc !important; font-size: 10px !important; font-weight: 570 !important; line-height: 1.35 !important; overflow-wrap: anywhere !important; }
+    .roster-empty-note { display: block !important; max-width: 250px !important; padding: 11px 12px !important; border: 1px dashed rgba(211,237,215,.12) !important; border-radius: 11px !important; color: #6f8375 !important; font-size: 10px !important; line-height: 1.55 !important; }
+    .roster-count { display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 8px !important; padding-top: 13px !important; border-top: 1px solid rgba(211,237,215,.08) !important; color: #d7e5d9 !important; font-size: 10px !important; font-weight: 730 !important; }
+    .roster-count span:last-child { color: #627568 !important; font-size: 7px !important; letter-spacing: .13em !important; font-weight: 850 !important; }
+    .roster-compat { display: none !important; }
+
+    /* Today's shift and overtime dashboard */
+    .today-dashboard-grid { display: grid !important; grid-template-columns: minmax(0,1.35fr) minmax(260px,.65fr) !important; gap: 15px !important; margin-bottom: 19px !important; }
+    .today-dashboard-grid .panel { margin-bottom: 0 !important; }
+    .today-focus { position: relative !important; overflow: hidden !important; }
+    .today-focus::after { content: ""; position: absolute; top: -80px; right: -80px; width: 220px; height: 220px; border-radius: 50%; border: 1px solid rgba(204,255,117,.06); pointer-events: none; }
+    .shift-banner { position: relative !important; display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 20px !important; min-height: 130px !important; padding: 23px 24px !important; margin: 15px 0 17px !important; border: 1px solid rgba(211,237,215,.1) !important; border-radius: 19px !important; background: linear-gradient(120deg, #253528, #1a251d) !important; }
+    .shift-banner.tone-M2 { background: linear-gradient(120deg, #263d27, #19261c) !important; border-color: rgba(204,255,117,.18) !important; }
+    .shift-banner.tone-P2 { background: linear-gradient(120deg, #423421, #251e17) !important; border-color: rgba(242,200,121,.18) !important; }
+    .shift-banner.tone-N2 { background: linear-gradient(120deg, #312944, #1e1a2a) !important; border-color: rgba(193,168,255,.2) !important; }
+    .shift-banner.tone-R, .shift-banner.tone-RN { background: linear-gradient(120deg, #263129, #19211b) !important; }
+    .shift-code { color: #e3ffb5 !important; font-size: 48px !important; font-weight: 820 !important; line-height: .96 !important; letter-spacing: -.085em !important; }
+    .tone-P2 .shift-code { color: #f7d99a !important; }
+    .tone-N2 .shift-code { color: #d3c4ff !important; }
+    .shift-name { margin-top: 9px !important; max-width: 300px !important; color: #b8c8bc !important; font-size: 11px !important; line-height: 1.45 !important; }
+    .shift-pill { padding: 9px 12px !important; border: 1px solid rgba(211,237,215,.12) !important; border-radius: 11px !important; background: rgba(5,12,7,.2) !important; color: #dbe8dd !important; font-size: 10px !important; font-weight: 750 !important; white-space: nowrap !important; }
+    .today-facts { gap: 10px !important; margin-bottom: 17px !important; }
+    .today-fact { padding: 14px 15px !important; border: 1px solid rgba(211,237,215,.08) !important; border-radius: 13px !important; background: rgba(255,255,255,.018) !important; }
+    .fact-label { color: #7f9285 !important; font-size: 9px !important; }
+    .today-fact strong { display: block !important; margin-top: 6px !important; color: #ecf5ed !important; font-size: 12px !important; font-weight: 750 !important; }
+    .active-team-block { display: none !important; }
+    .active-team-block .panel-header { margin-bottom: 12px !important; }
+    .chip-group { display: flex !important; flex-wrap: wrap !important; gap: 7px !important; }
+    .staff-pill { display: inline-flex !important; padding: 7px 10px !important; border: 1px solid rgba(204,255,117,.13) !important; border-radius: 9px !important; background: rgba(204,255,117,.055) !important; color: #dcf4c9 !important; font-size: 9px !important; }
+    .empty-roster { color: #75897a !important; font-size: 10px !important; line-height: 1.6 !important; }
+    .notice-danger, .notice-ok { padding: 11px 13px !important; margin: 0 0 15px !important; border-radius: 12px !important; font-size: 10px !important; line-height: 1.55 !important; }
+    .notice-danger { border: 1px solid rgba(255,143,155,.2) !important; background: rgba(255,143,155,.06) !important; color: #ffb4bc !important; }
+    .notice-ok { border: 1px solid rgba(114,223,171,.17) !important; background: rgba(114,223,171,.05) !important; color: #a7ebc7 !important; }
+    .overtime-panel { display: flex !important; flex-direction: column !important; justify-content: space-between !important; min-height: 100% !important; background: linear-gradient(155deg, #171f1a, #111814) !important; }
+    .ot-card-heading { display: flex !important; align-items: center !important; gap: 12px !important; margin-top: 18px !important; }
+    .ot-icon { display: flex !important; align-items: center !important; justify-content: center !important; width: 43px !important; height: 43px !important; border-radius: 14px !important; background: rgba(242,200,121,.11) !important; color: #f2c879 !important; font-size: 24px !important; }
+    .ot-card-heading h2 { color: #f0f7f1 !important; font-size: 16px !important; font-weight: 760 !important; letter-spacing: -.04em !important; }
+    .ot-card-heading p { margin-top: 4px !important; color: #7d9082 !important; font-size: 10px !important; line-height: 1.5 !important; }
+    .ot-total { margin: 29px 0 20px !important; color: #f3f8f3 !important; font-size: 43px !important; font-weight: 820 !important; letter-spacing: -.08em !important; line-height: 1 !important; }
+    .ot-total small { display: inline-block !important; margin-left: 8px !important; color: #819286 !important; font-size: 10px !important; font-weight: 600 !important; letter-spacing: 0 !important; }
+    .stepper { display: flex !important; align-items: center !important; gap: 10px !important; }
+    .step-btn { display: inline-flex !important; align-items: center !important; justify-content: center !important; width: 35px !important; height: 35px !important; border: 1px solid rgba(211,237,215,.12) !important; border-radius: 11px !important; background: #1d2a20 !important; color: #eaf5e9 !important; font-size: 18px !important; cursor: pointer !important; }
+    .step-btn:hover { background: #2b3c2c !important; border-color: rgba(204,255,117,.25) !important; color: #ccff75 !important; }
+    .stepper-caption { flex: 1 !important; text-align: center !important; color: #788b7d !important; font-size: 9px !important; }
+    .overtime-footnote { margin-top: 17px !important; color: #627467 !important; font-size: 9px !important; line-height: 1.5 !important; }
+    .edit-panel { margin-top: 0 !important; }
+
+    /* Calendar */
+    #view-calendario .panel { padding: 25px !important; }
+    .cal-dow, .cal-grid { gap: 8px !important; }
+    .cal-dow { margin: 17px 0 9px !important; color: #718477 !important; font-size: 9px !important; font-weight: 800 !important; letter-spacing: .06em !important; text-transform: uppercase !important; }
+    .cal-day { position: relative !important; min-height: 88px !important; padding: 11px 9px !important; border: 1px solid rgba(211,237,215,.08) !important; border-radius: 13px !important; background: #141d17 !important; transition: border-color .15s ease, background .15s ease, transform .15s ease !important; }
+    .cal-day:hover { transform: translateY(-2px) !important; border-color: rgba(204,255,117,.27) !important; background: #1b281d !important; }
+    .cal-day.today { border-color: rgba(204,255,117,.52) !important; box-shadow: inset 0 0 0 1px rgba(204,255,117,.07) !important; background: #1c2a1c !important; }
+    .cal-day.in-cycle { background-color: rgba(204,255,117,.025) !important; }
+    .cal-day.empty { border-color: transparent !important; background: transparent !important; }
+    .cal-num { color: #d6e2d8 !important; font-size: 12px !important; font-weight: 760 !important; }
+    .cal-code { display: inline-flex !important; margin-top: 12px !important; padding: 5px 6px !important; border-radius: 7px !important; background: rgba(255,255,255,.04) !important; font-size: 9px !important; font-weight: 800 !important; }
+    .tone-M2.cal-code, .cal-code.tone-M2 { color: #d4ff97 !important; background: rgba(204,255,117,.08) !important; }
+    .tone-P2.cal-code, .cal-code.tone-P2 { color: #f3cf86 !important; background: rgba(242,200,121,.09) !important; }
+    .tone-N2.cal-code, .cal-code.tone-N2 { color: #d1c2ff !important; background: rgba(193,168,255,.1) !important; }
+    .dot-risk { position: absolute !important; top: 10px !important; right: 10px !important; width: 6px !important; height: 6px !important; border-radius: 50% !important; background: #ff8f9b !important; }
+    .dot-ot { position: absolute !important; top: 10px !important; right: 20px !important; width: 6px !important; height: 6px !important; border-radius: 50% !important; background: #f2c879 !important; }
+
+    /* Summary and pay estimate */
+    .info-bar { display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 12px !important; margin-bottom: 20px !important; padding: 12px 14px !important; border: 1px solid rgba(211,237,215,.08) !important; border-radius: 12px !important; background: rgba(255,255,255,.018) !important; color: #90a295 !important; font-size: 10px !important; }
+    .code-tag { padding: 6px 9px !important; border-radius: 8px !important; background: rgba(204,255,117,.08) !important; color: #d5ff9a !important; font-size: 9px !important; font-weight: 760 !important; }
+    .metrics-row { display: grid !important; grid-template-columns: repeat(3,minmax(0,1fr)) !important; gap: 12px !important; margin: 0 0 12px !important; }
+    .metric-card { min-width: 0 !important; padding: 18px !important; border: 1px solid rgba(211,237,215,.1) !important; border-radius: 16px !important; background: #121a15 !important; }
+    .metric-num { color: #f2f8f2 !important; font-size: 26px !important; font-weight: 820 !important; letter-spacing: -.07em !important; }
+    #statOtHours { color: #f2c879 !important; }
+    #statTotHours { color: #ccff75 !important; }
+    .metric-lbl { margin-top: 7px !important; color: #74877a !important; font-size: 8px !important; letter-spacing: .12em !important; text-transform: uppercase !important; font-weight: 760 !important; }
+    .payroll-card { padding: 6px 19px !important; margin: 0 0 22px !important; border: 1px solid rgba(211,237,215,.09) !important; border-radius: 16px !important; background: #101711 !important; }
+    .payroll-line { display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 14px !important; padding: 15px 0 !important; border-bottom: 1px solid rgba(211,237,215,.07) !important; color: #9aab9e !important; font-size: 11px !important; }
+    .payroll-line:last-child { padding-top: 18px !important; border: 0 !important; color: #dff3df !important; font-size: 13px !important; font-weight: 820 !important; }
+    .payroll-line span:last-child { color: #edf5ed !important; font-size: 12px !important; font-variant-numeric: tabular-nums !important; }
+    .log-row { display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 14px !important; padding: 15px 0 !important; border-bottom: 1px solid rgba(211,237,215,.07) !important; }
+    .log-row:last-child { border-bottom: 0 !important; }
+    .log-row strong { color: #eef5ef !important; font-size: 11px !important; }
+    .step-val { min-width: 49px !important; text-align: center !important; color: #e0eade !important; font-size: 10px !important; font-weight: 750 !important; }
+
+    /* Google Sheet, imports and backup */
+    .sheet-import-help { margin-top: 15px !important; padding: 12px 14px !important; border-left: 2px solid #ccff75 !important; background: rgba(204,255,117,.035) !important; color: #9bab9f !important; font-size: 10px !important; line-height: 1.65 !important; }
+    #view-gestione .status-box { margin-top: 15px !important; padding: 14px 15px !important; border: 1px solid rgba(211,237,215,.1) !important; border-radius: 13px !important; background: #0f1711 !important; color: #95a89a !important; font-size: 10px !important; line-height: 1.65 !important; overflow-wrap: anywhere !important; }
+    #view-gestione .panel { margin-bottom: 18px !important; }
+    #view-gestione .panel-header { padding-bottom: 14px !important; border-bottom: 1px solid rgba(211,237,215,.08) !important; }
+    #view-gestione .panel-title { font-size: 16px !important; }
+    #view-gestione .form-grid { margin-top: 6px !important; }
+
+    /* Notifications */
+    .toast { z-index: 100 !important; left: auto !important; right: 26px !important; bottom: 24px !important; max-width: min(440px, calc(100vw - 32px)) !important; padding: 13px 17px !important; border: 1px solid rgba(204,255,117,.2) !important; border-radius: 14px !important; background: #263528 !important; color: #e8ffd7 !important; box-shadow: 0 18px 45px rgba(0,0,0,.3) !important; font-size: 11px !important; line-height: 1.55 !important; }
+
+    @media (max-width: 1150px) {
+      .dock-nav { width: 204px !important; left: 14px !important; }
+      .app-header { margin-left: 234px !important; width: calc(100% - 234px) !important; padding-left: 24px !important; padding-right: 24px !important; }
+      .container { width: calc(100% - 234px) !important; margin-left: 234px !important; padding-left: 24px !important; padding-right: 24px !important; }
+      .period-strip { width: 180px !important; }
+      .team-roster-grid { gap: 10px !important; }
+      .roster-card { padding: 15px !important; }
+      .today-dashboard-grid { grid-template-columns: minmax(0,1.2fr) minmax(230px,.8fr) !important; }
+    }
+    @media (max-width: 850px) {
+      body { padding-bottom: calc(96px + env(safe-area-inset-bottom)) !important; }
+      .dock-nav {
+        position: fixed !important; left: 10px !important; right: 10px !important; top: auto !important; bottom: max(9px, env(safe-area-inset-bottom)) !important;
+        width: auto !important; height: auto !important; min-height: 66px !important; transform: none !important;
+        flex-direction: row !important; align-items: stretch !important; justify-content: space-around !important; gap: 3px !important;
+        padding: 7px 6px calc(7px + env(safe-area-inset-bottom)) !important; border-radius: 20px !important;
+        background: rgba(18,26,21,.96) !important; border: 1px solid rgba(211,237,215,.13) !important;
+        box-shadow: 0 12px 42px rgba(0,0,0,.44) !important; backdrop-filter: blur(20px) !important;
+      }
+      .nav-brand, .nav-section-label, .nav-footer { display: none !important; }
+      .dock-btn { flex: 1 1 0 !important; min-width: 0 !important; min-height: 49px !important; display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; gap: 4px !important; padding: 5px 2px !important; border-radius: 12px !important; text-align: center !important; font-size: 9px !important; line-height: 1.1 !important; }
+      .dock-btn.active { box-shadow: inset 0 -2px 0 #ccff75 !important; }
+      .dock-icon { width: auto !important; height: 20px !important; flex: 0 0 auto !important; margin: 0 !important; font-size: 18px !important; }
+      .app-header { margin-left: 0 !important; width: 100% !important; position: sticky !important; top: 0 !important; padding: calc(12px + env(safe-area-inset-top)) 16px 12px !important; display: block !important; }
+      .header-top { gap: 10px !important; }
+      .brand-mark { gap: 9px !important; }
+      .brand-icon { width: 36px !important; height: 36px !important; border-radius: 12px !important; font-size: 11px !important; }
+      .app-title { font-size: 11px !important; letter-spacing: -.035em !important; }
+      .app-subtitle { margin-top: 2px !important; font-size: 8px !important; }
+      .header-actions { gap: 5px !important; }
+      .action-chip { min-height: 33px !important; padding: 0 9px !important; border-radius: 10px !important; font-size: 9px !important; }
+      .period-strip { width: auto !important; margin-top: 10px !important; margin-left: auto !important; max-width: 210px !important; padding: 4px !important; }
+      .period-nav-btn { width: 28px !important; height: 28px !important; border-radius: 9px !important; }
+      .period-label { font-size: 10px !important; }
+      .container { width: 100% !important; max-width: 760px !important; margin: 0 auto !important; padding: 26px 15px 30px !important; }
+      .screen-heading { align-items: flex-start !important; gap: 12px !important; margin-bottom: 20px !important; }
+      .screen-heading h1 { font-size: 34px !important; }
+      .screen-heading p { max-width: none !important; font-size: 11px !important; }
+      .source-indicator { max-width: 145px !important; white-space: normal !important; font-size: 8px !important; padding: 9px !important; }
+      .day-selector { gap: 9px !important; padding: 11px !important; margin-bottom: 20px !important; border-radius: 15px !important; }
+      .day-arrow { width: 32px !important; height: 32px !important; flex-basis: 32px !important; border-radius: 10px !important; }
+      .day-readout-title { font-size: 12px !important; }
+      .day-readout-sub { font-size: 7px !important; }
+      .day-selector-actions { gap: 7px !important; }
+      .day-selector .text-action { font-size: 8px !important; }
+      .roster-board-heading { align-items: center !important; flex-direction: row !important; gap: 8px !important; margin-bottom: 11px !important; }
+      .roster-board-heading h2 { font-size: 16px !important; margin: 4px 0 0 !important; }
+      .roster-board-heading p { display: none !important; }
+      .roster-board-heading .section-overline { font-size: 7px !important; }
+      .btn-sync-roster { width: auto !important; max-width: 117px !important; min-height: 35px !important; padding: 0 9px !important; font-size: 8px !important; white-space: normal !important; line-height: 1.25 !important; }
+      .team-roster-grid { grid-template-columns: minmax(0,1fr) !important; gap: 8px !important; }
+      .roster-card { display: grid !important; grid-template-columns: 76px minmax(0,1fr) !important; grid-template-areas: "head preview" "head count" !important; align-items: center !important; gap: 5px 10px !important; min-height: auto !important; padding: 10px !important; border-radius: 15px !important; }
+      .roster-card-head { grid-area: head !important; display: flex !important; flex-direction: column !important; align-items: flex-start !important; justify-content: center !important; gap: 4px !important; padding: 0 !important; border-bottom: 0 !important; }
+      .roster-icon { width: 27px !important; height: 27px !important; flex-basis: 27px !important; border-radius: 9px !important; font-size: 15px !important; }
+      .roster-heading-text h2 { font-size: 10px !important; }
+      .roster-heading-text span { font-size: 6.5px !important; line-height: 1.35 !important; }
+      .roster-code { padding: 3px 5px !important; font-size: 7px !important; }
+      .roster-status { display: none !important; }
+      .roster-preview { grid-area: preview !important; min-height: 0 !important; align-self: end !important; padding: 0 !important; gap: 4px !important; }
+      .roster-empty-note { padding: 6px 7px !important; font-size: 7.5px !important; }
+      .roster-person-chip { padding: 4px 6px !important; font-size: 8px !important; }
+      .roster-count { grid-area: count !important; justify-content: flex-start !important; padding-top: 5px !important; border-top: 1px solid rgba(211,237,215,.07) !important; }
+      .roster-count span:first-child { font-size: 7px !important; }
+      .roster-count span:last-child { display: none !important; }
+      .today-dashboard-grid { grid-template-columns: minmax(0,1fr) !important; gap: 12px !important; margin-bottom: 13px !important; }
+      .panel { padding: 18px !important; border-radius: 19px !important; margin-bottom: 13px !important; }
+      .shift-banner { min-height: 112px !important; padding: 19px !important; }
+      .shift-code { font-size: 42px !important; }
+      .today-facts { gap: 8px !important; }
+      .today-fact { padding: 11px !important; }
+      .today-fact strong { font-size: 10px !important; }
+      .ot-total { margin: 22px 0 17px !important; font-size: 38px !important; }
+      .edit-panel .panel-header { gap: 9px !important; }
+      .form-grid { grid-template-columns: minmax(0,1fr) !important; gap: 12px !important; }
+      .field.full { grid-column: auto !important; }
+      .btn-save { width: 100% !important; }
+      .metrics-row { gap: 8px !important; }
+      .metric-card { padding: 14px 10px !important; }
+      .metric-num { font-size: 20px !important; }
+      .cal-dow, .cal-grid { gap: 4px !important; }
+      .cal-day { min-height: 57px !important; padding: 7px 4px !important; border-radius: 9px !important; }
+      .cal-code { margin-top: 9px !important; padding: 4px !important; font-size: 7px !important; }
+      #view-calendario .panel { padding: 13px !important; }
+      .info-bar { align-items: flex-start !important; flex-direction: column !important; }
+      .toast { left: 12px !important; right: 12px !important; bottom: calc(88px + env(safe-area-inset-bottom)) !important; max-width: none !important; text-align: center !important; }
+    }
+    @media (max-width: 420px) {
+      .app-title { max-width: 135px !important; overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; }
+      .app-subtitle { max-width: 150px !important; overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; }
+      .header-actions .action-chip:first-child { display: none !important; }
+      .screen-heading h1 { font-size: 31px !important; }
+      .source-indicator { max-width: 124px !important; }
+      .metrics-row { gap: 5px !important; }
+      .metric-card { padding: 12px 6px !important; }
+      .metric-num { font-size: 17px !important; }
+      .metric-lbl { font-size: 7px !important; }
+      .dock-btn { font-size: 8px !important; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+    }
+
   </style>
 </head>
 <body>
@@ -1232,7 +1936,7 @@
         </div>
       </div>
       <div class="header-actions">
-        <button class="action-chip" onclick="syncFromGoogleSheet(false)">↻ Sheet</button>
+        <button class="action-chip" onclick="switchTab('gestione')">↻ Foglio</button>
         <button class="action-chip accent" onclick="jumpToRealToday()">Oggi</button>
       </div>
     </div>
@@ -1247,162 +1951,147 @@
   </header>
 
   <main class="container">
-    <!-- 1. OGGI -->
+    <!-- OGGI: squadre dal foglio turni + informazioni personali -->
     <section id="view-oggi" class="view active">
-      <div class="screen-heading">
-        <div class="screen-kicker"><span class="kicker-dot"></span> AREA PERSONALE</div>
-        <h1>La tua giornata</h1>
-        <p>Turno, colleghi e ore extra in un unico posto.</p>
+      <div class="screen-heading screen-heading-home">
+        <div>
+          <div class="screen-kicker"><span class="kicker-dot"></span> PIANO DEL PERSONALE</div>
+          <h1>Oggi<span class="heading-period">.</span></h1>
+          <p>Le squadre di mattina, pomeriggio e notte sono importate direttamente dal tuo Google Sheet.</p>
+        </div>
+        <div class="source-indicator" id="todaySourceBadge"><span class="source-indicator-dot"></span><span id="todaySourceText">In attesa del foglio turni</span></div>
       </div>
+
       <div class="day-selector">
         <button class="day-arrow" onclick="changeDay(-1)" aria-label="Giorno precedente">‹</button>
         <div class="day-readout">
           <div class="day-readout-title" id="selectedDateFull">—</div>
           <div class="day-readout-sub" id="selectedDateTag">—</div>
         </div>
-        <button class="day-arrow" onclick="changeDay(1)" aria-label="Giorno successivo">›</button>
+        <div class="day-selector-actions">
+          <button class="text-action" onclick="jumpToRealToday()">Vai a oggi</button>
+          <button class="day-arrow" onclick="changeDay(1)" aria-label="Giorno successivo">›</button>
+        </div>
       </div>
 
-      <div class="panel today-focus">
-        <div id="shiftHeroBox" class="shift-banner tone-OTHER">
+      <section class="roster-board" id="rosterBoard" aria-labelledby="rosterBoardTitle">
+        <div class="roster-board-heading">
           <div>
-            <div class="shift-code" id="heroCode">—</div>
-            <div class="shift-name" id="heroDesc">Nessun turno</div>
+            <div class="section-overline">COPERTURA GIORNALIERA</div>
+            <h2 id="rosterBoardTitle">Le persone in turno</h2>
+            <p>I nominativi sono letti dal foglio turni. Non devi inserirli manualmente.</p>
           </div>
-          <div class="shift-pill" id="heroHours">0 ore</div>
+          <button class="btn-outline btn-sync-roster" onclick="syncFromGoogleSheet(false)"><span aria-hidden="true">↻</span> Aggiorna dal foglio</button>
         </div>
 
-        <div id="prolungamentoBox"></div>
+        <div class="team-roster-grid">
+          <article class="roster-card roster-morning" id="rosterCardM2">
+            <div class="roster-card-head">
+              <div class="roster-icon" aria-hidden="true">☀</div>
+              <div class="roster-heading-text"><h2>Mattina</h2><span>07:00 – 13:00</span></div>
+              <span class="roster-code">M2</span>
+            </div>
+            <div class="roster-status" id="rosterM2Status">Turno mattutino</div>
+            <div class="roster-preview" id="rosterM2Preview"><span class="roster-empty-note">Collega il foglio per caricare i nominativi</span></div>
+            <div class="roster-count"><span id="rosterM2Count">0 persone</span><span>PERSONALE</span></div>
+          </article>
 
-        <div class="info-bar">
-          <span>Avvisi timbratura (-3 / +3 min)</span>
-          <span class="code-tag" id="dayReminderTimes">Nessun orario</span>
+          <article class="roster-card roster-afternoon" id="rosterCardP2">
+            <div class="roster-card-head">
+              <div class="roster-icon" aria-hidden="true">◒</div>
+              <div class="roster-heading-text"><h2>Pomeriggio</h2><span>13:00 – 19:00</span></div>
+              <span class="roster-code">P2</span>
+            </div>
+            <div class="roster-status" id="rosterP2Status">Turno pomeridiano</div>
+            <div class="roster-preview" id="rosterP2Preview"><span class="roster-empty-note">Collega il foglio per caricare i nominativi</span></div>
+            <div class="roster-count"><span id="rosterP2Count">0 persone</span><span>PERSONALE</span></div>
+          </article>
+
+          <article class="roster-card roster-night" id="rosterCardN2">
+            <div class="roster-card-head">
+              <div class="roster-icon" aria-hidden="true">☾</div>
+              <div class="roster-heading-text"><h2>Notte</h2><span>19:00 – 07:00</span></div>
+              <span class="roster-code">N2</span>
+            </div>
+            <div class="roster-status" id="rosterN2Status">Turno notturno</div>
+            <div class="roster-preview" id="rosterN2Preview"><span class="roster-empty-note">Collega il foglio per caricare i nominativi</span></div>
+            <div class="roster-count"><span id="rosterN2Count">0 persone</span><span>PERSONALE</span></div>
+          </article>
         </div>
+      </section>
 
-        <div class="ot-bar">
-          <div>
-            <div class="ot-bar-title">Straordinario / Prolungamento</div>
-            <div class="ot-bar-sub">Ore extra registrate sul giorno</div>
+      <div class="today-dashboard-grid">
+        <div class="panel today-focus">
+          <div class="section-overline">IL TUO TURNO</div>
+          <div id="shiftHeroBox" class="shift-banner tone-OTHER">
+            <div class="shift-banner-main">
+              <div class="shift-code" id="heroCode">—</div>
+              <div class="shift-name" id="heroDesc">Nessun turno assegnato</div>
+            </div>
+            <div class="shift-pill" id="heroHours">0 ore</div>
           </div>
-          <div class="stepper">
-            <button class="step-btn" onclick="adjustOvertime(-0.5)">−</button>
-            <div class="step-val" id="dayOtDisplay">0 h</div>
-            <button class="step-btn" onclick="adjustOvertime(0.5)">+</button>
+          <div class="today-facts">
+            <div class="today-fact"><span class="fact-label">Fascia oraria</span><strong id="dayReminderTimes">—</strong></div>
+            <div class="today-fact"><span class="fact-label">Persone con te</span><strong id="p2CountBadge">0 persone</strong></div>
+          </div>
+          <div id="prolungamentoBox"></div>
+          <div class="active-team-block">
+            <div class="panel-header">
+              <div><span class="panel-title">Colleghi nel tuo turno</span><p class="panel-helper">Nominativi relativi alla data selezionata.</p></div>
+            </div>
+            <div id="colleaguesList" class="chip-group"><span class="empty-roster">In attesa dei dati dal foglio.</span></div>
           </div>
         </div>
 
-        <div class="panel-header" style="margin-bottom:8px;">
-          <span class="panel-title">Colleghi in turno</span>
-          <span class="panel-meta" id="p2CountBadge"></span>
+        <div class="panel overtime-panel">
+          <div class="section-overline">CONSUNTIVO</div>
+          <div class="ot-card-heading">
+            <div class="ot-icon" aria-hidden="true">＋</div>
+            <div><h2>Straordinario</h2><p>Ore extra registrate per questa giornata.</p></div>
+          </div>
+          <div class="ot-total"><span id="dayOtDisplay">0 h</span><small>totali</small></div>
+          <div class="stepper stepper-large">
+            <button class="step-btn" onclick="adjustOvertime(-0.5)" aria-label="Riduci straordinario di mezz'ora">−</button>
+            <span class="stepper-caption">Passo di 30 minuti</span>
+            <button class="step-btn" onclick="adjustOvertime(0.5)" aria-label="Aggiungi mezz'ora di straordinario">＋</button>
+          </div>
+          <div class="overtime-footnote">La modifica viene salvata automaticamente.</div>
         </div>
-        <div id="colleaguesList" class="chip-group"></div>
       </div>
 
-      <div class="panel today-edit-panel">
+      <div class="panel edit-panel">
         <div class="panel-header">
-          <span class="panel-title">Modifica turno</span>
+          <div><div class="section-overline">AGGIORNAMENTO RAPIDO</div><span class="panel-title">Hai cambiato turno?</span><p class="panel-helper">Scegli la nuova fascia: l’app mostrerà i colleghi di quel turno nella stessa data, utilizzando il Google Sheet già sincronizzato.</p></div>
+          <span class="panel-symbol" aria-hidden="true">↗</span>
         </div>
         <div class="form-grid">
           <div class="field">
-            <label for="editShiftSelect">Codice turno</label>
+            <label for="editShiftSelect">Il tuo nuovo turno</label>
             <select id="editShiftSelect">
-              <option value="">— Vuoto —</option>
-              <option value="M2">M2 (07:00 - 13:00)</option>
-              <option value="P2">P2 (13:00 - 19:00)</option>
-              <option value="N2">N2 (19:00 - 07:00)</option>
-              <option value="R">R (Riposo)</option>
-              <option value="RN">RN (Riposo Notte)</option>
-              <option value="F">F (Ferie)</option>
-              <option value="104">104 (Permesso 104)</option>
-              <option value="MAL">MAL (Malattia)</option>
+              <option value="">— Nessun turno —</option>
+              <option value="M2">M2 · Mattina (07:00–13:00)</option>
+              <option value="P2">P2 · Pomeriggio (13:00–19:00)</option>
+              <option value="N2">N2 · Notte (19:00–07:00)</option>
+              <option value="R">R · Riposo</option>
+              <option value="RN">RN · Riposo post-notte</option>
+              <option value="F">F · Ferie</option>
+              <option value="104">104 · Permesso</option>
+              <option value="MAL">MAL · Malattia</option>
             </select>
           </div>
-          <div class="field">
-            <label for="editP2Input">Infermieri P2</label>
-            <input type="number" id="editP2Input" min="0" max="15" value="4" />
-          </div>
-          <div class="field full">
-            <label for="editColleaguesInput">Colleghi (separati da virgola)</label>
-            <input type="text" id="editColleaguesInput" placeholder="Es. Galluzzo Aldo, Canale Giovanni" />
-          </div>
+          <div class="field"><label for="editP2Input">Personale previsto in P2</label><input type="number" id="editP2Input" min="0" max="15" value="4" /></div>
         </div>
-        <button class="btn-save" onclick="saveCurrentDayEdits()">Salva giorno</button>
+        <button class="btn-save" onclick="saveCurrentDayEdits()"><span>Salva aggiornamento</span><span aria-hidden="true">→</span></button>
+      </div>
+
+      <!-- Compatibilità interna: mantiene gli ID dei dati già salvati senza mostrare campi manuali per i colleghi. -->
+      <div class="roster-compat" aria-hidden="true">
+        <span id="squadDateFull"></span><span id="squadDateTag"></span>
+        <textarea id="rosterM2Input"></textarea><textarea id="rosterP2Input"></textarea><textarea id="rosterN2Input"></textarea>
       </div>
     </section>
 
-    <!-- 2. TIMBRA -->
-    <section id="view-timbra" class="view">
-      <div class="screen-heading">
-        <div class="screen-kicker"><span class="kicker-dot"></span> PRESENZE</div>
-        <h1>Timbratura</h1>
-        <p>Registra entrate e uscite e controlla i promemoria.</p>
-      </div>
-      <div class="panel">
-        <div class="panel-header">
-          <span class="panel-title">Promemoria timbratura</span>
-          <span class="panel-meta" id="stampDayLabel"></span>
-        </div>
-
-        <div class="clock-box">
-          <div class="clock-time" id="liveClockDigits">00:00:00</div>
-          <div class="clock-sub" id="liveClockDate">—</div>
-        </div>
-
-        <div class="punch-summary">
-          <div class="punch-stat">
-            <div class="punch-stat-lbl">Ultima entrata</div>
-            <div class="punch-stat-val" id="lastEntryTime">— — : — —</div>
-          </div>
-          <div class="punch-stat">
-            <div class="punch-stat-lbl">Ultima uscita</div>
-            <div class="punch-stat-val" id="lastExitTime">— — : — —</div>
-          </div>
-        </div>
-
-        <div class="punch-actions">
-          <button class="punch-btn punch-in" onclick="recordStamp('ENTRATA')">
-            <span>TIMBRA ENTRATA</span>
-            <span style="font-size:11px; opacity:0.88;">Segna ingresso</span>
-          </button>
-          <button class="punch-btn punch-out" onclick="recordStamp('USCITA')">
-            <span>TIMBRA USCITA</span>
-            <span style="font-size:11px; opacity:0.88;">Segna uscita</span>
-          </button>
-        </div>
-
-        <div class="info-bar" style="margin-bottom:0;">
-          <span id="nextReminderText">Calcolo finestre -3 / +3 min...</span>
-          <button class="action-chip" onclick="enableBrowserNotifications()">Notifiche</button>
-        </div>
-      </div>
-
-      <div class="panel">
-        <div class="panel-header">
-          <span class="panel-title">Registro del giorno</span>
-          <button class="action-chip" style="padding:4px 9px; font-size:11px; color:#fda4af;" onclick="clearTodayStamps()">Svuota</button>
-        </div>
-        <div id="stampLogList"></div>
-      </div>
-
-      <div class="panel">
-        <div class="panel-header">
-          <span class="panel-title">Finestre avviso (-3 min / +3 min)</span>
-        </div>
-        <div class="form-grid">
-          <div class="field">
-            <label for="customStartInput">Ingresso personalizzato</label>
-            <input type="time" id="customStartInput" onchange="saveCustomShiftTimes()" />
-          </div>
-          <div class="field">
-            <label for="customEndInput">Uscita personalizzata</label>
-            <input type="time" id="customEndInput" onchange="saveCustomShiftTimes()" />
-          </div>
-        </div>
-        <div id="reminderScheduleList" style="margin-top:10px; font-size:12px; color:var(--text-secondary);"></div>
-      </div>
-    </section>
-
-    <!-- 3. CALENDARIO -->
+    <!-- 3. CALENDARIO -->    <!-- 3. CALENDARIO -->
     <section id="view-calendario" class="view">
       <div class="screen-heading">
         <div class="screen-kicker"><span class="kicker-dot"></span> PIANIFICAZIONE</div>
@@ -1538,12 +2227,12 @@
       </div>
       <div class="panel">
         <div class="panel-header">
-          <span class="panel-title">Sincronizzazione Google Sheets</span>
+          <span class="panel-title">Collega il piano turni</span>
         </div>
         <div class="form-grid">
           <div class="field full">
-            <label for="sheetUrlInput">Link foglio Google Sheets o CSV</label>
-            <input type="url" id="sheetUrlInput" placeholder="https://docs.google.com/spreadsheets/d/..." />
+            <label for="sheetUrlInput">Link del Google Sheet con il piano mensile</label>
+            <input type="url" id="sheetUrlInput" placeholder="Incolla qui il link del piano turni" />
           </div>
           <div class="field">
             <label for="sheetTargetMonth">Mese</label>
@@ -1573,7 +2262,8 @@
             </label>
           </div>
         </div>
-        <button class="btn-save" onclick="saveAndSyncGoogleSheet()">Salva e sincronizza</button>
+        <button class="btn-save" onclick="saveAndSyncGoogleSheet()"><span>Collega e importa turni + colleghi</span><span aria-hidden="true">↻</span></button>
+        <div class="sheet-import-help">L’app importa il tuo turno e i nominativi dei colleghi dallo stesso foglio. Per poterli leggere, il foglio deve essere accessibile tramite link e contenere i giorni in colonna con i codici turno nelle righe del personale.</div>
         <div id="sheetSyncStatus" class="status-box">Nessun collegamento Google Sheets configurato.</div>
       </div>
 
@@ -1621,33 +2311,31 @@
         </div>
         <div style="display:flex; gap:8px;">
           <button class="btn-ghost" style="flex:1;" onclick="exportBackupJSON()">Esporta JSON</button>
-          <button class="btn-ghost" style="flex:1; color:#fda4af;" onclick="resetAllData()">Ripristina Dic 2026</button>
+          <button class="btn-ghost" style="flex:1; color:#fda4af;" onclick="resetAllData()">Ripristina dati iniziali</button>
         </div>
       </div>
     </section>
   </main>
 
-  <nav class="dock-nav">
+  <nav class="dock-nav" aria-label="Navigazione principale">
+    <div class="nav-brand">
+      <div class="brand-icon">MP</div>
+      <div><strong>Turni</strong><span>WORKSPACE PERSONALE</span></div>
+    </div>
+    <div class="nav-section-label">GESTIONE</div>
     <button class="dock-btn active" data-tab="oggi" onclick="switchTab('oggi')">
-      <span class="dock-icon" aria-hidden="true">⌂</span>
-      <span>Oggi</span>
-    </button>
-    <button class="dock-btn" data-tab="timbra" onclick="switchTab('timbra')">
-      <span class="dock-icon" aria-hidden="true">◷</span>
-      <span>Timbra</span>
+      <span class="dock-icon" aria-hidden="true">⌂</span><span>Oggi</span>
     </button>
     <button class="dock-btn" data-tab="calendario" onclick="switchTab('calendario')">
-      <span class="dock-icon" aria-hidden="true">▦</span>
-      <span>Calendario</span>
+      <span class="dock-icon" aria-hidden="true">▦</span><span>Calendario</span>
     </button>
     <button class="dock-btn" data-tab="riepilogo" onclick="switchTab('riepilogo')">
-      <span class="dock-icon" aria-hidden="true">€</span>
-      <span>Riepilogo</span>
+      <span class="dock-icon" aria-hidden="true">◫</span><span>Riepilogo</span>
     </button>
     <button class="dock-btn" data-tab="gestione" onclick="switchTab('gestione')">
-      <span class="dock-icon" aria-hidden="true">⚙</span>
-      <span>Mesi</span>
+      <span class="dock-icon" aria-hidden="true">⚙</span><span>Gestione e dati</span>
     </button>
+    <div class="nav-footer"><span class="nav-footer-dot"></span> Dati salvati su questo dispositivo</div>
   </nav>
 
   <div id="toast" class="toast">Salvato</div>
@@ -1685,27 +2373,27 @@
         days: {
           1: { shift: "", colleagues: [], p2Count: 3, overtime: 0 },
           2: { shift: "", colleagues: [], p2Count: 3, overtime: 0 },
-          3: { shift: "M2", colleagues: ["GALLUZZO ALDO", "MUSCARELLA TERESA", "CANALE GIOVANNI"], p2Count: 4, overtime: 0 },
-          4: { shift: "M2", colleagues: ["GALLUZZO ALDO", "PICONE VIRGINIA", "ONORATO PIETRO"], p2Count: 4, overtime: 0 },
-          5: { shift: "M2", colleagues: ["GRAMMAUTA GIOVANNI", "MAZZARELLA LEONARDO", "PICONE VIRGINIA"], p2Count: 4, overtime: 0 },
+          3: { shift: "M2", colleagues: [], p2Count: 4, overtime: 0 },
+          4: { shift: "M2", colleagues: [], p2Count: 4, overtime: 0 },
+          5: { shift: "M2", colleagues: [], p2Count: 4, overtime: 0 },
           6: { shift: "R", colleagues: [], p2Count: 3, overtime: 0 },
           7: { shift: "", colleagues: [], p2Count: 3, overtime: 0 },
           8: { shift: "", colleagues: [], p2Count: 3, overtime: 0 },
           9: { shift: "", colleagues: [], p2Count: 3, overtime: 0 },
-          10: { shift: "P2", colleagues: ["GAGLIANO MARTINA", "AMICO FRANCESCA", "SCALISI SOFIA"], p2Count: 4, overtime: 0 },
-          11: { shift: "M2", colleagues: ["GAGLIANO MARTINA", "AMICO FRANCESCA", "SCALISI SOFIA"], p2Count: 4, overtime: 0 },
+          10: { shift: "P2", colleagues: [], p2Count: 4, overtime: 0 },
+          11: { shift: "M2", colleagues: [], p2Count: 4, overtime: 0 },
           12: { shift: "R", colleagues: [], p2Count: 3, overtime: 0 },
-          13: { shift: "M2", colleagues: ["CANALE GIOVANNI", "MILICI LORENZO", "PILATO PIERA"], p2Count: 3, overtime: 0 },
-          14: { shift: "M2", colleagues: ["GALLUZZO ALDO", "MUSCARELLA TERESA", "SEMILIA DIEGO"], p2Count: 3, overtime: 0 },
-          15: { shift: "P2", colleagues: ["ADELFIO MARIA", "GAGLIANO MARTINA"], p2Count: 3, overtime: 0 },
-          16: { shift: "M2", colleagues: ["ADELFIO MARIA", "GAGLIANO MARTINA", "ONORATO PIETRO"], p2Count: 3, overtime: 0 },
-          17: { shift: "P2", colleagues: ["CANALE GIOVANNI", "MILICI LORENZO"], p2Count: 3, overtime: 0 },
-          18: { shift: "M2", colleagues: ["CANALE GIOVANNI", "MILICI LORENZO", "DE LUCA GABRIELE"], p2Count: 4, overtime: 0 },
-          19: { shift: "M2", colleagues: ["GALLUZZO ALDO", "MUSCARELLA TERESA", "SEMILIA DIEGO"], p2Count: 3, overtime: 0 },
+          13: { shift: "M2", colleagues: [], p2Count: 3, overtime: 0 },
+          14: { shift: "M2", colleagues: [], p2Count: 3, overtime: 0 },
+          15: { shift: "P2", colleagues: [], p2Count: 3, overtime: 0 },
+          16: { shift: "M2", colleagues: [], p2Count: 3, overtime: 0 },
+          17: { shift: "P2", colleagues: [], p2Count: 3, overtime: 0 },
+          18: { shift: "M2", colleagues: [], p2Count: 4, overtime: 0 },
+          19: { shift: "M2", colleagues: [], p2Count: 3, overtime: 0 },
           20: { shift: "R", colleagues: [], p2Count: 2, overtime: 0 },
-          21: { shift: "M2", colleagues: ["GAGLIANO MARTINA", "AMICO FRANCESCA"], p2Count: 3, overtime: 0 },
-          22: { shift: "M2", colleagues: ["ADELFIO MARIA", "MANCUSO SALVATORE", "DE LUCA GABRIELE"], p2Count: 3, overtime: 0 },
-          23: { shift: "M2", colleagues: ["CANALE GIOVANNI", "MILICI LORENZO", "PILATO PIERA"], p2Count: 4, overtime: 0 },
+          21: { shift: "M2", colleagues: [], p2Count: 3, overtime: 0 },
+          22: { shift: "M2", colleagues: [], p2Count: 3, overtime: 0 },
+          23: { shift: "M2", colleagues: [], p2Count: 4, overtime: 0 },
           24: { shift: "", colleagues: [], p2Count: 4, overtime: 0 },
           25: { shift: "", colleagues: [], p2Count: 4, overtime: 0 },
           26: { shift: "", colleagues: [], p2Count: 4, overtime: 0 },
@@ -1717,6 +2405,8 @@
         }
       }
     };
+
+    const ROSTER_SHIFTS = ["M2", "P2", "N2"];
 
     let appData = loadAppData();
     let salarySettings = loadSalarySettings();
@@ -1737,11 +2427,20 @@
     }
 
     function loadAppData() {
+      let loaded;
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
-      } catch (e) {}
-      return JSON.parse(JSON.stringify(INITIAL_DEC_2026));
+        loaded = raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(INITIAL_DEC_2026));
+      } catch (e) {
+        loaded = JSON.parse(JSON.stringify(INITIAL_DEC_2026));
+      }
+      // Migrazione non distruttiva dei dati: il vecchio elenco viene associato al turno salvato.
+      if (loaded && typeof loaded === "object") {
+        Object.values(loaded).forEach(month => {
+          Object.values((month && month.days) || {}).forEach(day => normalizeDayRecord(day));
+        });
+      }
+      return loaded;
     }
 
     function saveAppData() {
@@ -1803,18 +2502,81 @@
       return { start: "", end: "" };
     }
 
-    function saveCustomShiftTimes() {
-      customTimes.start = document.getElementById("customStartInput").value;
-      customTimes.end = document.getElementById("customEndInput").value;
-      localStorage.setItem(CUSTOM_TIMES_KEY, JSON.stringify(customTimes));
-      renderStampView();
-      renderDayView();
-      showToast("Orari promemoria salvati");
-    }
-
     function updateBaseLabel() {
       document.getElementById("baseRateLabel").textContent =
         salarySettings.mode === "hourly" ? "Tariffa ordinaria (€/h)" : "Compenso base fisso (€)";
+    }
+
+    function normalizeNames(value) {
+      const raw = Array.isArray(value) ? value : String(value || "").split(/[,;\n]+/);
+      const seen = new Set();
+      return raw.map(name => String(name || "").trim()).filter(name => {
+        const key = name.toLocaleLowerCase("it-IT");
+        if (!name || seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+    }
+
+    function normalizeDayRecord(day) {
+      if (!day || typeof day !== "object") return { shift: "", colleagues: [], p2Count: 4, overtime: 0, colleaguesByShift: { M2: [], P2: [], N2: [] } };
+      day.colleagues = normalizeNames(day.colleagues);
+      const hasRosterMap = !!(day.colleaguesByShift && typeof day.colleaguesByShift === "object" && !Array.isArray(day.colleaguesByShift));
+      if (!hasRosterMap) {
+        day.colleaguesByShift = { M2: [], P2: [], N2: [] };
+        if (ROSTER_SHIFTS.includes(day.shift) && day.colleagues.length) {
+          day.colleaguesByShift[day.shift] = [...day.colleagues];
+        }
+      } else {
+        ROSTER_SHIFTS.forEach(shift => {
+          day.colleaguesByShift[shift] = normalizeNames(day.colleaguesByShift[shift]);
+        });
+      }
+      if (!Number.isFinite(Number(day.p2Count))) day.p2Count = 4;
+      if (!Number.isFinite(Number(day.overtime))) day.overtime = 0;
+      return day;
+    }
+
+    function getRosterForShift(day, shift) {
+      if (!day || !ROSTER_SHIFTS.includes(shift)) return [];
+      if (day.colleaguesByShift && Array.isArray(day.colleaguesByShift[shift])) {
+        return [...day.colleaguesByShift[shift]];
+      }
+      return day.shift === shift ? normalizeNames(day.colleagues) : [];
+    }
+
+    function findNearestRosterTemplate(shift, y, m, d) {
+      if (!ROSTER_SHIFTS.includes(shift)) return null;
+      const target = new Date(y, m, d).getTime();
+      let best = null;
+      Object.entries(appData || {}).forEach(([monthKey, month]) => {
+        if (!month || !month.days) return;
+        Object.entries(month.days).forEach(([dayNum, rawDay]) => {
+          const day = normalizeDayRecord(rawDay);
+          if (day.year === -1) return;
+          const dayDate = new Date(Number(month.year), Number(month.month), Number(dayNum));
+          if (dayDate.getFullYear() === y && dayDate.getMonth() === m && dayDate.getDate() === d) return;
+          const names = getRosterForShift(day, shift);
+          if (!names.length) return;
+          // Prima si cercano i roster registrati per quello specifico turno; i vecchi elenchi
+          // sono già stati migrati nel campo colleghiByShift.
+          const distance = Math.abs(dayDate.getTime() - target);
+          if (!best || distance < best.distance) {
+            best = { names, distance, date: dayDate, key: monthKey };
+          }
+        });
+      });
+      return best;
+    }
+
+    function formatShortDate(date) {
+      return date.toLocaleDateString("it-IT", { day: "numeric", month: "short" });
+    }
+
+    function escapeHTML(value) {
+      return String(value == null ? "" : value).replace(/[&<>"']/g, ch => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[ch]);
     }
 
     function getMonthKey(y, m) {
@@ -1850,13 +2612,18 @@
     }
 
     function switchTab(tabName) {
+      // Compatibilità con i vecchi collegamenti interni: le squadre ora sono dentro Oggi.
+      if (tabName === "squadra") tabName = "oggi";
       document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
       document.querySelectorAll(".dock-btn").forEach(b => b.classList.remove("active"));
-      document.getElementById("view-" + tabName).classList.add("active");
-      document.querySelector(`.dock-btn[data-tab="${tabName}"]`).classList.add("active");
+      const targetView = document.getElementById("view-" + tabName);
+      const targetButton = document.querySelector(`.dock-btn[data-tab="${tabName}"]`);
+      if (!targetView) return;
+      targetView.classList.add("active");
+      if (targetButton) targetButton.classList.add("active");
+      if (tabName === "oggi") { renderDayView(); renderTeamView(); }
       if (tabName === "calendario") renderCalendar();
       if (tabName === "riepilogo") renderSummary();
-      if (tabName === "timbra") renderStampView();
     }
 
     function changeMonth(delta) {
@@ -1883,7 +2650,7 @@
         return;
       }
       renderDayView();
-      renderStampView();
+      renderTeamView();
     }
 
     function jumpToRealToday() {
@@ -1893,181 +2660,6 @@
       selectedDay = now.getDate();
       renderAll();
       switchTab("oggi");
-    }
-
-    function formatMinutesToHHMM(totalMins) {
-      const minsInDay = 24 * 60;
-      const norm = ((totalMins % minsInDay) + minsInDay) % minsInDay;
-      const hh = String(Math.floor(norm / 60)).padStart(2, "0");
-      const mm = String(norm % 60).padStart(2, "0");
-      return `${hh}:${mm}`;
-    }
-
-    function hhmmToMinutes(hhmm) {
-      if (!hhmm || !hhmm.includes(":")) return null;
-      const [h, m] = hhmm.split(":").map(Number);
-      if (isNaN(h) || isNaN(m)) return null;
-      return h * 60 + m;
-    }
-
-    function getShiftTimesForDay(y, m, d) {
-      const mData = ensureMonthExists(y, m);
-      const dData = mData.days[d] || { shift: "" };
-      const meta = SHIFT_META[dData.shift] || {};
-      const startStr = customTimes.start || meta.start || null;
-      const endStr = customTimes.end || meta.end || null;
-      return { shift: dData.shift, startStr, endStr };
-    }
-
-    function getReminderEventsForDay(y, m, d) {
-      const { shift, startStr, endStr } = getShiftTimesForDay(y, m, d);
-      const events = [];
-      const sMin = hhmmToMinutes(startStr);
-      const eMin = hhmmToMinutes(endStr);
-
-      if (sMin !== null) {
-        events.push({
-          id: `${y}-${m}-${d}-in-pre`,
-          label: `Ingresso (${startStr}) -3 min`,
-          time: formatMinutesToHHMM(sMin - 3),
-          mins: ((sMin - 3) % 1440 + 1440) % 1440,
-          type: "ENTRATA"
-        });
-        events.push({
-          id: `${y}-${m}-${d}-in-post`,
-          label: `Ingresso (${startStr}) +3 min`,
-          time: formatMinutesToHHMM(sMin + 3),
-          mins: ((sMin + 3) % 1440 + 1440) % 1440,
-          type: "ENTRATA"
-        });
-      }
-      if (eMin !== null) {
-        events.push({
-          id: `${y}-${m}-${d}-out-pre`,
-          label: `Uscita (${endStr}) -3 min`,
-          time: formatMinutesToHHMM(eMin - 3),
-          mins: ((eMin - 3) % 1440 + 1440) % 1440,
-          type: "USCITA"
-        });
-        events.push({
-          id: `${y}-${m}-${d}-out-post`,
-          label: `Uscita (${endStr}) +3 min`,
-          time: formatMinutesToHHMM(eMin + 3),
-          mins: ((eMin + 3) % 1440 + 1440) % 1440,
-          type: "USCITA"
-        });
-      }
-      return { shift, startStr, endStr, events };
-    }
-
-    function enableBrowserNotifications() {
-      if (!("Notification" in window)) {
-        showToast("Notifiche non supportate su questo browser");
-        return;
-      }
-      Notification.requestPermission().then(perm => {
-        if (perm === "granted") {
-          showToast("Notifiche attivate (-3 / +3 min)");
-          new Notification("Turni Mattia", {
-            body: "Promemoria timbratura (-3 min / +3 min) attivi."
-          });
-        } else {
-          showToast("Avvisi attivi in-app");
-        }
-      });
-    }
-
-    function triggerReminderAlert(ev) {
-      if (firedAlerts.has(ev.id)) return;
-      firedAlerts.add(ev.id);
-      showToast(`Promemoria ${ev.type}: ${ev.label} (${ev.time})`);
-      if ("Notification" in window && Notification.permission === "granted") {
-        try {
-          new Notification("Promemoria Timbratura — Turni Mattia", { body: `${ev.label} (${ev.time})` });
-        } catch (e) {}
-      }
-    }
-
-    function tickClockAndReminders() {
-      const now = new Date();
-      const hh = String(now.getHours()).padStart(2, "0");
-      const mm = String(now.getMinutes()).padStart(2, "0");
-      const ss = String(now.getSeconds()).padStart(2, "0");
-
-      const clockEl = document.getElementById("liveClockDigits");
-      const dateEl = document.getElementById("liveClockDate");
-      if (clockEl) clockEl.textContent = `${hh}:${mm}:${ss}`;
-      if (dateEl) dateEl.textContent = `${DOW_NAMES[now.getDay()]} ${now.getDate()} ${MONTH_NAMES[now.getMonth()]} ${now.getFullYear()}`;
-
-      const nowMins = now.getHours() * 60 + now.getMinutes();
-      const { events } = getReminderEventsForDay(now.getFullYear(), now.getMonth(), now.getDate());
-      for (const ev of events) {
-        if (ev.mins === nowMins) {
-          triggerReminderAlert(ev);
-        }
-      }
-    }
-
-    function recordStamp(type) {
-      const now = new Date();
-      const dKey = getDateKey(viewYear, viewMonth, selectedDay);
-      const timeStr = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-      if (!stampsData[dKey]) stampsData[dKey] = [];
-      stampsData[dKey].push({
-        type,
-        time: timeStr,
-        ts: now.toISOString()
-      });
-      saveStampsData();
-      renderStampView();
-      showToast(`${type} registrata alle ${timeStr}`);
-    }
-
-    function clearTodayStamps() {
-      const dKey = getDateKey(viewYear, viewMonth, selectedDay);
-      delete stampsData[dKey];
-      saveStampsData();
-      renderStampView();
-      showToast("Registro del giorno svuotato");
-    }
-
-    function renderStampView() {
-      const dKey = getDateKey(viewYear, viewMonth, selectedDay);
-      const list = stampsData[dKey] || [];
-      document.getElementById("stampDayLabel").textContent = `${selectedDay} ${MONTH_NAMES[viewMonth]}`;
-      document.getElementById("customStartInput").value = customTimes.start || "";
-      document.getElementById("customEndInput").value = customTimes.end || "";
-
-      const lastIn = [...list].reverse().find(x => x.type === "ENTRATA");
-      const lastOut = [...list].reverse().find(x => x.type === "USCITA");
-      document.getElementById("lastEntryTime").textContent = lastIn ? lastIn.time : "— — : — —";
-      document.getElementById("lastExitTime").textContent = lastOut ? lastOut.time : "— — : — —";
-
-      const logEl = document.getElementById("stampLogList");
-      if (list.length === 0) {
-        logEl.innerHTML = `<span style="font-size:12.5px; color:var(--text-muted);">Nessuna timbratura registrata per questo giorno.</span>`;
-      } else {
-        logEl.innerHTML = [...list].reverse().map(item => `
-          <div class="log-row">
-            <span class="${item.type === 'ENTRATA' ? 'tag-in' : 'tag-out'}">${item.type}</span>
-            <strong style="color:#fff; font-size:14.5px; font-variant-numeric:tabular-nums;">${item.time}</strong>
-          </div>
-        `).join("");
-      }
-
-      const { startStr, endStr, events } = getReminderEventsForDay(viewYear, viewMonth, selectedDay);
-      const remListEl = document.getElementById("reminderScheduleList");
-      const nextTextEl = document.getElementById("nextReminderText");
-
-      if (events.length === 0) {
-        remListEl.innerHTML = `<span style="color:var(--text-muted);">Nessun orario previsto per questo giorno. Puoi impostarlo qui sopra.</span>`;
-        nextTextEl.textContent = "Nessun orario turno";
-      } else {
-        remListEl.innerHTML = events.map(ev =>
-          `<div style="padding:5px 0; border-bottom:1px solid var(--border-subtle); font-variant-numeric:tabular-nums;"><strong style="color:#7dd3fc;">${ev.time}</strong> — ${ev.label}</div>`
-        ).join("");
-        nextTextEl.textContent = `Ingresso ${startStr || "—"} • Uscita ${endStr || "—"} (±3 min)`;
-      }
     }
 
     function getPayCycleDates(endY, endM) {
@@ -2119,64 +2711,115 @@
         document.getElementById("sheetSyncStatus").textContent = `Ultimo sync: ${sheetConfig.lastSync}`;
       }
       renderDayView();
-      renderStampView();
+      renderTeamView();
       renderCalendar();
       renderSummary();
     }
 
     function renderDayView() {
       const mData = ensureMonthExists(viewYear, viewMonth);
-      const dData = mData.days[selectedDay] || { shift: "", colleagues: [], p2Count: 4, overtime: 0 };
+      if (!mData.days[selectedDay]) mData.days[selectedDay] = { shift: "", colleagues: [], p2Count: 4, overtime: 0 };
+      const dData = normalizeDayRecord(mData.days[selectedDay]);
       const dateObj = new Date(viewYear, viewMonth, selectedDay);
       const dowName = DOW_NAMES[dateObj.getDay()];
-
-      document.getElementById("selectedDateFull").textContent = `${dowName} ${selectedDay} ${MONTH_NAMES[viewMonth]}`;
+      const dateLabel = `${dowName} ${selectedDay} ${MONTH_NAMES[viewMonth]}`;
+      document.getElementById("selectedDateFull").textContent = dateLabel;
       const now = new Date();
       const isToday = (now.getFullYear() === viewYear && now.getMonth() === viewMonth && now.getDate() === selectedDay);
-      document.getElementById("selectedDateTag").textContent = isToday
-        ? "OGGI"
-        : `${viewYear} • Giorno ${selectedDay} di ${daysInMonth(viewYear, viewMonth)}`;
+      document.getElementById("selectedDateTag").textContent = isToday ? "OGGI · DATA CORRENTE" : `${viewYear} · GIORNO ${selectedDay} DI ${daysInMonth(viewYear, viewMonth)}`;
 
-      const meta = SHIFT_META[dData.shift] || { label: dData.shift, hours: 0, tone: "tone-OTHER" };
+      const meta = SHIFT_META[dData.shift] || SHIFT_META[""];
       const hero = document.getElementById("shiftHeroBox");
       hero.className = "shift-banner " + meta.tone;
       document.getElementById("heroCode").textContent = dData.shift || "—";
       document.getElementById("heroDesc").textContent = meta.label;
-
       const ot = parseFloat(dData.overtime) || 0;
-      document.getElementById("heroHours").textContent = ot > 0 ? `${meta.hours}h + ${ot}h` : `${meta.hours}h`;
+      document.getElementById("heroHours").textContent = meta.hours ? `${meta.hours} ore` : "Non lavorativo";
+      document.getElementById("dayOtDisplay").textContent = `${ot.toLocaleString("it-IT", { maximumFractionDigits: 1 })} h`;
 
-      const prolBox = document.getElementById("prolungamentoBox");
+      const start = meta.start;
+      const end = meta.end;
+      document.getElementById("dayReminderTimes").textContent = start && end ? `${start} – ${end}` : "Nessuna fascia";
       const p2 = parseInt(dData.p2Count, 10);
+      const prolBox = document.getElementById("prolungamentoBox");
       if (dData.shift === "M2" && p2 < 4) {
-        prolBox.innerHTML = `
-          <div class="notice-danger">
-            <strong>Rischio prolungamento pomeriggio</strong>
-            Previsti ${p2} infermieri in P2 (soglia minima 4).
-          </div>`;
+        prolBox.innerHTML = `<div class="notice-danger"><strong>Possibile prolungamento in P2</strong>Copertura prevista: ${p2} persone, sotto la soglia configurata di 4.</div>`;
       } else if (dData.shift === "M2") {
-        prolBox.innerHTML = `<div class="notice-ok">Copertura pomeriggio regolare (${p2} infermieri in P2).</div>`;
+        prolBox.innerHTML = `<div class="notice-ok">Copertura P2 regolare · ${p2} persone previste.</div>`;
       } else {
         prolBox.innerHTML = "";
       }
 
-      const { events } = getReminderEventsForDay(viewYear, viewMonth, selectedDay);
-      document.getElementById("dayReminderTimes").textContent =
-        events.length > 0 ? events.map(e => e.time).join(" · ") : "Nessun orario";
-
-      document.getElementById("dayOtDisplay").textContent = `${ot} h`;
-      document.getElementById("p2CountBadge").textContent = `P2: ${p2} inf.`;
-
+      const activeRoster = getRosterForShift(dData, dData.shift);
+      document.getElementById("p2CountBadge").textContent = `${activeRoster.length} ${activeRoster.length === 1 ? "persona" : "persone"}`;
       const cList = document.getElementById("colleaguesList");
-      if (dData.colleagues && dData.colleagues.length > 0) {
-        cList.innerHTML = dData.colleagues.map(c => `<span class="staff-pill">${c}</span>`).join("");
+      if (activeRoster.length) {
+        cList.innerHTML = activeRoster.map(name => `<span class="staff-pill">${escapeHTML(name)}</span>`).join("");
       } else {
-        cList.innerHTML = `<span style="font-size:12.5px; color:var(--text-muted);">Nessun collega registrato.</span>`;
+        cList.innerHTML = `<span class="empty-roster">Nessun collega trovato per questa fascia e giornata nel foglio sincronizzato.</span>`;
+      }
+      document.getElementById("editShiftSelect").value = dData.shift || "";
+      document.getElementById("editP2Input").value = Number.isFinite(p2) ? p2 : 4;
+    }
+
+    function renderTeamView() {
+      const mData = ensureMonthExists(viewYear, viewMonth);
+      if (!mData.days[selectedDay]) mData.days[selectedDay] = { shift: "", colleagues: [], p2Count: 4, overtime: 0 };
+      const dData = normalizeDayRecord(mData.days[selectedDay]);
+      const dateObj = new Date(viewYear, viewMonth, selectedDay);
+      const today = new Date();
+      const isToday = today.getFullYear() === viewYear && today.getMonth() === viewMonth && today.getDate() === selectedDay;
+      const full = `${DOW_NAMES[dateObj.getDay()]} ${selectedDay} ${MONTH_NAMES[viewMonth]} ${viewYear}`;
+      document.getElementById("squadDateFull").textContent = full;
+      document.getElementById("squadDateTag").textContent = isToday ? "ELENCO DELLA GIORNATA · OGGI" : "ELENCO DELLA GIORNATA SELEZIONATA";
+      const sourceText = document.getElementById("todaySourceText");
+      const sourceBadge = document.getElementById("todaySourceBadge");
+      if (sourceText && sourceBadge) {
+        if (sheetConfig.lastSync) {
+          sourceText.textContent = "Foglio sincronizzato";
+          sourceBadge.classList.add("is-connected");
+          sourceBadge.title = "Ultimo aggiornamento: " + sheetConfig.lastSync;
+        } else {
+          sourceText.textContent = sheetConfig.url ? "Foglio collegato · da sincronizzare" : "Collega il foglio turni";
+          sourceBadge.classList.remove("is-connected");
+          sourceBadge.title = sheetConfig.url ? "Premi Aggiorna dal foglio per leggere le ultime modifiche" : "Apri Gestione e dati e collega il Google Sheet";
+        }
       }
 
-      document.getElementById("editShiftSelect").value = dData.shift || "";
-      document.getElementById("editP2Input").value = isNaN(p2) ? 4 : p2;
-      document.getElementById("editColleaguesInput").value = (dData.colleagues || []).join(", ");
+      const configs = [
+        { shift: "M2", prefix: "M2", card: "rosterCardM2", input: "rosterM2Input", preview: "rosterM2Preview", count: "rosterM2Count", status: "rosterM2Status", defaultStatus: "TURNO MATTUTINO" },
+        { shift: "P2", prefix: "P2", card: "rosterCardP2", input: "rosterP2Input", preview: "rosterP2Preview", count: "rosterP2Count", status: "rosterP2Status", defaultStatus: "TURNO POMERIDIANO" },
+        { shift: "N2", prefix: "N2", card: "rosterCardN2", input: "rosterN2Input", preview: "rosterN2Preview", count: "rosterN2Count", status: "rosterN2Status", defaultStatus: "TURNO NOTTURNO" }
+      ];
+      configs.forEach(cfg => {
+        const names = getRosterForShift(dData, cfg.shift);
+        document.getElementById(cfg.input).value = names.join(", ");
+        document.getElementById(cfg.count).textContent = `${names.length} ${names.length === 1 ? "persona" : "persone"}`;
+        document.getElementById(cfg.preview).innerHTML = names.length
+          ? names.map(name => `<span class="roster-person-chip">${escapeHTML(name)}</span>`).join("")
+          : `<span class="roster-empty-note">Nessun collega trovato nel foglio per questa fascia.</span>`;
+        const current = dData.shift === cfg.shift;
+        document.getElementById(cfg.card).classList.toggle("is-current", current);
+        document.getElementById(cfg.status).textContent = current ? "IL TUO TURNO" : cfg.defaultStatus;
+      });
+    }
+
+    function saveDayRosters() {
+      const mData = ensureMonthExists(viewYear, viewMonth);
+      if (!mData.days[selectedDay]) mData.days[selectedDay] = { shift: "", colleagues: [], p2Count: 4, overtime: 0 };
+      const dData = normalizeDayRecord(mData.days[selectedDay]);
+      const inputMap = { M2: "rosterM2Input", P2: "rosterP2Input", N2: "rosterN2Input" };
+      ROSTER_SHIFTS.forEach(shift => {
+        dData.colleaguesByShift[shift] = normalizeNames(document.getElementById(inputMap[shift]).value);
+      });
+      dData.colleagues = ROSTER_SHIFTS.includes(dData.shift) ? [...dData.colleaguesByShift[dData.shift]] : [];
+      mData.days[selectedDay] = dData;
+      saveAppData();
+      renderDayView();
+      renderTeamView();
+      renderCalendar();
+      renderSummary();
+      showToast("Squadre della giornata salvate");
     }
 
     function adjustOvertime(delta) {
@@ -2193,19 +2836,27 @@
 
     function saveCurrentDayEdits() {
       const mData = ensureMonthExists(viewYear, viewMonth);
+      if (!mData.days[selectedDay]) mData.days[selectedDay] = { shift: "", colleagues: [], p2Count: 4, overtime: 0 };
+      const dData = normalizeDayRecord(mData.days[selectedDay]);
+      const oldShift = dData.shift || "";
       const shiftVal = document.getElementById("editShiftSelect").value;
       const p2Val = parseInt(document.getElementById("editP2Input").value, 10);
-      const colsArr = document.getElementById("editColleaguesInput").value.split(",").map(s => s.trim()).filter(Boolean);
 
-      mData.days[selectedDay] = {
-        ...mData.days[selectedDay],
-        shift: shiftVal,
-        p2Count: isNaN(p2Val) ? 4 : p2Val,
-        colleagues: colsArr
-      };
+      dData.shift = shiftVal;
+      dData.p2Count = Number.isFinite(p2Val) ? Math.max(0, p2Val) : 4;
+      // I colleghi provengono dal foglio, già importati per data e codice turno.
+      dData.colleagues = ROSTER_SHIFTS.includes(shiftVal) ? getRosterForShift(dData, shiftVal) : [];
+      mData.days[selectedDay] = dData;
       saveAppData();
       renderAll();
-      showToast("Giorno salvato");
+
+      if (ROSTER_SHIFTS.includes(shiftVal) && shiftVal !== oldShift && !dData.colleagues.length) {
+        showToast(`Turno ${shiftVal} aggiornato. Nessun collega trovato nel foglio per questa data: sincronizza il Google Sheet.`);
+      } else if (ROSTER_SHIFTS.includes(shiftVal) && shiftVal !== oldShift) {
+        showToast(`Turno ${shiftVal} aggiornato: mostrati ${dData.colleagues.length} colleghi dal foglio.`);
+      } else {
+        showToast("Giornata aggiornata");
+      }
     }
 
     function renderCalendar() {
@@ -2237,7 +2888,7 @@
         cell.onclick = () => {
           selectedDay = d;
           renderDayView();
-          renderStampView();
+          renderTeamView();
           switchTab("oggi");
         };
 
@@ -2403,93 +3054,194 @@
       await syncFromGoogleSheet(false);
     }
 
+    function normalizeHeaderLabel(value) {
+      return String(value || "").toLocaleLowerCase("it-IT").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim();
+    }
+
+    function normalizeSheetShift(value) {
+      const raw = String(value == null ? "" : value).toUpperCase().trim().replace(/\s+/g, "");
+      if (!raw || raw === "-" || raw === "0") return "";
+      const aliases = {
+        "M": "M2", "M2": "M2", "MATTINA": "M2", "MATTINO": "M2",
+        "P": "P2", "P2": "P2", "POMERIGGIO": "P2",
+        "N": "N2", "N2": "N2", "NOTTE": "N2",
+        "R": "R", "RN": "RN", "F": "F", "FS": "FS", "FSG": "FSG", "104": "104", "MAL": "MAL"
+      };
+      return aliases[raw] || "";
+    }
+
+    function detectSheetDayColumns(rows, totalD) {
+      let best = null;
+      rows.forEach((row, rowIndex) => {
+        const map = {};
+        row.forEach((cell, colIndex) => {
+          const s = String(cell == null ? "" : cell).trim();
+          if (!/^\d{1,2}$/.test(s)) return;
+          const n = parseInt(s, 10);
+          if (n >= 1 && n <= totalD) map[colIndex] = n;
+        });
+        const nums = Object.values(map);
+        const unique = new Set(nums);
+        const hasStart = [1,2,3,4,5].every(n => unique.has(n));
+        const contiguous = Object.entries(map).sort((a,b) => Number(a[0])-Number(b[0])).reduce((score, item, idx, arr) => {
+          if (idx === 0) return score;
+          const prev = arr[idx - 1];
+          return score + ((Number(item[0]) === Number(prev[0]) + 1 && item[1] === prev[1] + 1) ? 1 : 0);
+        }, 0);
+        const score = unique.size * 5 + contiguous * 2 + (hasStart ? 30 : 0);
+        if (unique.size >= 5 && (!best || score > best.score)) best = { rowIndex, row, map, score, minDayCol: Math.min(...Object.keys(map).map(Number)) };
+      });
+      return best;
+    }
+
+    function detectSheetNameColumns(rows, dayHeaderIndex, minDayCol) {
+      let best = null;
+      const firstRows = Math.max(0, dayHeaderIndex - 12);
+      for (let r = firstRows; r < dayHeaderIndex; r++) {
+        const row = rows[r] || [];
+        const cols = row.slice(0, minDayCol).map((value, idx) => ({ idx, label: normalizeHeaderLabel(value) }));
+        const fullName = cols.filter(c => /(nominativo|dipendente|operatore|personale|collaboratore|cognome\s*(e|\/)\s*nome|nome\s*(e|\/)\s*cognome)/.test(c.label)).map(c => c.idx);
+        const surname = cols.filter(c => /\bcognome\b/.test(c.label)).map(c => c.idx);
+        const given = cols.filter(c => /(^|\s)nome($|\s)/.test(c.label) && !/cognome/.test(c.label)).map(c => c.idx);
+        const score = fullName.length * 5 + (surname.length ? 2 : 0) + (given.length ? 2 : 0);
+        if (score > 0 && (!best || score > best.score)) best = { score, fullName, surname, given, rowIndex: r };
+      }
+      return best;
+    }
+
+    function sheetPersonName(row, nameColumns, minDayCol) {
+      const cellAt = (i) => String(row[i] == null ? "" : row[i]).trim();
+      if (nameColumns && nameColumns.fullName.length) {
+        for (const idx of nameColumns.fullName) {
+          const value = cellAt(idx);
+          if (value && /[A-Za-zÀ-ÖØ-öø-ÿ]/.test(value)) return value.replace(/\s+/g, " ").trim();
+        }
+      }
+      if (nameColumns && nameColumns.surname.length && nameColumns.given.length) {
+        const surname = cellAt(nameColumns.surname[0]);
+        const given = cellAt(nameColumns.given[0]);
+        if (surname && given) return `${surname} ${given}`.replace(/\s+/g, " ").trim();
+        if (surname || given) return surname || given;
+      }
+      const skip = /^(id|matricola|matr\.?|codice|n\.?|nr\.?|cognome|nome|nominativo|dipendente|operatore|personale|qualifica|reparto|totale|totali|turno|ore|giorno|giorni|mese|anno|oss|infermiere|infermiera|coordinatore|coordinatrice|caposala)$/i;
+      const parts = row.slice(0, minDayCol).map(v => String(v == null ? "" : v).trim())
+        .filter(v => v && /[A-Za-zÀ-ÖØ-öø-ÿ]/.test(v) && !/^\d+$/.test(v) && !skip.test(v) && !normalizeSheetShift(v));
+      // In assenza di intestazioni affidabili, le prime due celle testuali sono in genere cognome e nome.
+      return parts.slice(0, 2).join(" ").replace(/\s+/g, " ").trim();
+    }
+
+    function buildSheetRoster(rows, dayLayout, targetM, targetY) {
+      const totalD = daysInMonth(targetY, targetM);
+      const rosters = {};
+      for (let d = 1; d <= totalD; d++) rosters[d] = { M2: [], P2: [], N2: [] };
+      if (!dayLayout) return { rosters, personRows: 0, rosterNames: 0, mattiaRow: null, columnMap: {} };
+
+      const { map: columnMap, minDayCol, rowIndex: dayHeaderIndex } = dayLayout;
+      const nameColumns = detectSheetNameColumns(rows, dayHeaderIndex, minDayCol);
+      let mattiaRow = null;
+      let bestMattiaMatches = -1;
+      const people = [];
+      const personRowIndexes = new Set([dayHeaderIndex]);
+      if (nameColumns) personRowIndexes.add(nameColumns.rowIndex);
+
+      rows.forEach((row, rowIndex) => {
+        if (personRowIndexes.has(rowIndex)) return;
+        const normalizedShifts = Object.entries(columnMap).map(([col, dayNum]) => ({ dayNum, col: Number(col), shift: normalizeSheetShift(row[Number(col)]) }));
+        const hasRelevantShift = normalizedShifts.some(x => !!x.shift);
+        if (!hasRelevantShift) return;
+        const combined = row.slice(0, minDayCol).join(" ").toLocaleUpperCase("it-IT");
+        const isMattia = combined.includes("PIPITONE") && combined.includes("MATTIA");
+        const name = sheetPersonName(row, nameColumns, minDayCol);
+        if (!name || /^(totale|riepilogo|copertura|organico|turni|sommario)/i.test(name)) return;
+        const hasNameLetters = /[A-Za-zÀ-ÖØ-öø-ÿ]/.test(name);
+        if (!hasNameLetters) return;
+        const shiftScore = normalizedShifts.filter(x => !!x.shift).length;
+        if (isMattia) {
+          if (shiftScore > bestMattiaMatches) { mattiaRow = row; bestMattiaMatches = shiftScore; }
+        }
+        people.push({ row, rowIndex, name, isMattia, normalizedShifts });
+      });
+
+      let rosterNames = 0;
+      people.forEach(person => {
+        if (person.isMattia) return;
+        person.normalizedShifts.forEach(({ dayNum, shift }) => {
+          if (dayNum >= 1 && dayNum <= totalD && ROSTER_SHIFTS.includes(shift)) {
+            rosters[dayNum][shift].push(person.name);
+            rosterNames++;
+          }
+        });
+      });
+      Object.values(rosters).forEach(byShift => ROSTER_SHIFTS.forEach(shift => { byShift[shift] = normalizeNames(byShift[shift]); }));
+      return { rosters, personRows: people.length, rosterNames, mattiaRow, columnMap };
+    }
+
     async function syncFromGoogleSheet(silent) {
       const rawUrl = sheetConfig.url || document.getElementById("sheetUrlInput").value.trim();
       const targetM = parseInt(document.getElementById("sheetTargetMonth").value, 10);
       const targetY = parseInt(document.getElementById("sheetTargetYear").value, 10);
       const statusEl = document.getElementById("sheetSyncStatus");
-
       const csvUrl = buildCsvUrlFromSheetInput(rawUrl);
       if (!csvUrl) {
-        if (!silent) showToast("Inserisci prima un link Google Sheets");
+        if (!silent) { showToast("Collega prima il Google Sheet in Gestione e dati"); switchTab("gestione"); }
         return;
       }
-
-      if (!silent) statusEl.textContent = "Lettura da Google Sheets in corso...";
-
+      if (!silent) statusEl.textContent = "Lettura del piano turni e dei nominativi in corso…";
       try {
         const resp = await fetch(csvUrl, { cache: "no-store" });
         if (!resp.ok) throw new Error("HTTP " + resp.status);
         const text = await resp.text();
+        if (/<!doctype html|<html/i.test(text.slice(0, 300))) throw new Error("Google Sheets non ha restituito un CSV leggibile. Verifica la condivisione del foglio.");
         const rows = parseSimpleCSV(text);
-
-        let mattiaRow = null;
-        let dayHeaderRow = null;
-
-        for (const r of rows) {
-          const joined = r.join(" ").toUpperCase();
-          if (joined.includes("PIPITONE") && joined.includes("MATTIA")) {
-            mattiaRow = r;
-          }
-          const has1to5 = [1,2,3,4,5].every(n => r.some(cell => cell === String(n)));
-          if (has1to5 && !dayHeaderRow) {
-            dayHeaderRow = r;
-          }
-        }
-
-        if (!mattiaRow) {
-          throw new Error("Riga 'PIPITONE MATTIA' non trovata");
-        }
-
         const totalD = daysInMonth(targetY, targetM);
+        const dayLayout = detectSheetDayColumns(rows, totalD);
+        if (!dayLayout) throw new Error("Intestazione dei giorni 1–" + totalD + " non trovata nel foglio");
+        const rosterData = buildSheetRoster(rows, dayLayout, targetM, targetY);
+        if (!rosterData.mattiaRow) throw new Error("Riga di MATTIA PIPITONE non trovata nel foglio");
+
         const mData = ensureMonthExists(targetY, targetM);
         let updatedCount = 0;
+        const cols = rosterData.columnMap;
+        const parsedRoster = rosterData.rosterNames > 0;
 
-        const colToDay = {};
-        if (dayHeaderRow) {
-          dayHeaderRow.forEach((cellVal, idx) => {
-            const num = parseInt(cellVal, 10);
-            if (!isNaN(num) && num >= 1 && num <= totalD) {
-              colToDay[idx] = num;
-            }
-          });
-        }
-
-        if (Object.keys(colToDay).length > 0) {
-          Object.entries(colToDay).forEach(([colIdxStr, dayNum]) => {
-            const val = (mattiaRow[parseInt(colIdxStr, 10)] || "").toUpperCase().trim();
-            const cleanShift = (val === "-" || val === "0") ? "" : val;
-            mData.days[dayNum] = {
-              ...(mData.days[dayNum] || { colleagues: [], p2Count: 4, overtime: 0 }),
-              shift: cleanShift
-            };
-            updatedCount++;
-          });
-        } else {
-          const shiftTokens = mattiaRow.filter(c => /^(M2|P2|N2|R|RN|F|FS|FSG|104|MAL|-)$/i.test(c));
-          for (let d = 1; d <= Math.min(totalD, shiftTokens.length); d++) {
-            const tok = shiftTokens[d - 1].toUpperCase();
-            mData.days[d] = {
-              ...(mData.days[d] || { colleagues: [], p2Count: 4, overtime: 0 }),
-              shift: tok === "-" ? "" : tok
-            };
-            updatedCount++;
+        Object.entries(cols).forEach(([colIndex, dayNum]) => {
+          if (dayNum < 1 || dayNum > totalD) return;
+          const rawShift = String(rosterData.mattiaRow[Number(colIndex)] || "").trim().toUpperCase();
+          const cleanShift = normalizeSheetShift(rawShift) || ((rawShift === "-" || rawShift === "0") ? "" : rawShift);
+          const existing = normalizeDayRecord(mData.days[dayNum] || { shift: "", colleagues: [], p2Count: 4, overtime: 0 });
+          existing.shift = cleanShift;
+          if (parsedRoster) {
+            ROSTER_SHIFTS.forEach(shift => { existing.colleaguesByShift[shift] = [...(rosterData.rosters[dayNum][shift] || [])]; });
           }
-        }
+          existing.colleagues = ROSTER_SHIFTS.includes(cleanShift) ? [...existing.colleaguesByShift[cleanShift]] : [];
+          mData.days[dayNum] = existing;
+          updatedCount++;
+        });
 
         saveAppData();
         const nowStr = new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
-        sheetConfig.lastSync = `${MONTH_NAMES[targetM]} ${targetY} alle ${nowStr} (${updatedCount} gg)`;
+        sheetConfig.url = rawUrl;
+        sheetConfig.month = targetM;
+        sheetConfig.year = targetY;
+        sheetConfig.lastSync = `${MONTH_NAMES[targetM]} ${targetY} · ${nowStr}`;
         localStorage.setItem(SHEET_KEY, JSON.stringify(sheetConfig));
-
         viewYear = targetY;
         viewMonth = targetM;
+        if (selectedDay > totalD) selectedDay = 1;
         renderAll();
-        statusEl.textContent = `Sincronizzato: ${sheetConfig.lastSync}`;
-        if (!silent) showToast(`Aggiornati ${updatedCount} giorni`);
+
+        const rosterMessage = parsedRoster
+          ? `Sono stati letti anche i nominativi di ${Math.max(0, rosterData.personRows - 1)} altre righe del personale.`
+          : "I turni di Mattia sono stati importati, ma non sono riuscito a identificare le righe dei colleghi. Controlla che il foglio abbia i nominativi nelle colonne prima dei giorni e i codici M2/P2/N2 nelle celle.";
+        statusEl.textContent = `Sincronizzato: ${sheetConfig.lastSync}. ${updatedCount} giornate aggiornate. ${rosterMessage}`;
+        const sourceText = document.getElementById("todaySourceText");
+        const sourceBadge = document.getElementById("todaySourceBadge");
+        if (sourceText) sourceText.textContent = parsedRoster ? "Foglio sincronizzato · turni e colleghi" : "Turni importati · nominativi da verificare";
+        if (sourceBadge) sourceBadge.classList.toggle("is-connected", parsedRoster);
+        if (!silent) showToast(parsedRoster ? `Importati turni e colleghi per ${MONTH_NAMES[targetM]}` : "Turni importati; nominativi non individuati");
       } catch (err) {
-        statusEl.textContent = `Errore sincronizzazione (${err.message}). Controlla condivisione o pubblicazione CSV.`;
-        if (!silent) showToast("Errore lettura Google Sheets");
+        statusEl.textContent = `Errore sincronizzazione: ${err.message}. Controlla che il foglio sia condiviso e accessibile in formato CSV.`;
+        if (!silent) { showToast("Impossibile leggere il Google Sheet"); switchTab("gestione"); }
       }
     }
 
@@ -2513,12 +3265,20 @@
         const tok = tokens[d - 1] || "";
         const cleanShift = (tok === "-" || tok === "0") ? "" : tok;
         const p2Val = !isNaN(p2Tokens[d - 1]) ? p2Tokens[d - 1] : 4;
-        mData.days[d] = {
-          shift: cleanShift,
-          colleagues: mData.days[d]?.colleagues || [],
-          p2Count: p2Val,
-          overtime: mData.days[d]?.overtime || 0
-        };
+        const dayData = normalizeDayRecord(mData.days[d] || { shift: "", colleagues: [], p2Count: 4, overtime: 0 });
+        const previousShift = dayData.shift;
+        dayData.shift = cleanShift;
+        dayData.p2Count = p2Val;
+        if (ROSTER_SHIFTS.includes(cleanShift)) {
+          if (!dayData.colleaguesByShift[cleanShift].length && cleanShift !== previousShift) {
+            const template = findNearestRosterTemplate(cleanShift, y, m, d);
+            if (template) dayData.colleaguesByShift[cleanShift] = [...template.names];
+          }
+          dayData.colleagues = [...dayData.colleaguesByShift[cleanShift]];
+        } else {
+          dayData.colleagues = [];
+        }
+        mData.days[d] = dayData;
       }
 
       saveAppData();
@@ -2553,8 +3313,6 @@
     }
 
     renderAll();
-    tickClockAndReminders();
-    setInterval(tickClockAndReminders, 1000);
     if (sheetConfig.autoSync && sheetConfig.url) {
       syncFromGoogleSheet(true);
     }
