@@ -1655,7 +1655,10 @@
     .container { width: calc(100% - 260px) !important; max-width: 1480px !important; margin: 0 0 0 260px !important; padding: 36px clamp(24px, 3.2vw, 52px) 58px !important; }
     .view { display: none; }
     .view.active { display: block !important; animation: workspaceEnter .24s cubic-bezier(.2,.8,.2,1) both !important; }
-    #view-oggi.active { display: block !important; }
+    #view-oggi.active, #view-mio-turno.active { display: block !important; }
+    #view-mio-turno .today-dashboard-grid { margin-bottom: 19px !important; }
+    #view-mio-turno .edit-panel { margin-top: 0 !important; }
+    #view-mio-turno .my-turn-day-selector { margin-bottom: 22px !important; }
     @keyframes workspaceEnter { from { opacity: .4; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 
     .screen-heading { margin: 0 0 25px !important; display: flex !important; align-items: end !important; justify-content: space-between !important; gap: 18px !important; }
@@ -1917,6 +1920,7 @@
       .metric-num { font-size: 17px !important; }
       .metric-lbl { font-size: 7px !important; }
       .dock-btn { font-size: 8px !important; }
+      .dock-btn[data-tab="mio-turno"] { font-size: 7px !important; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
@@ -1937,7 +1941,7 @@
       </div>
       <div class="header-actions">
         <button class="action-chip" onclick="switchTab('gestione')">↻ Foglio</button>
-        <button class="action-chip accent" onclick="jumpToRealToday()">Oggi</button>
+        <button class="action-chip accent" onclick="jumpToRealToday('oggi')">Oggi</button>
       </div>
     </div>
 
@@ -1951,7 +1955,7 @@
   </header>
 
   <main class="container">
-    <!-- OGGI: squadre dal foglio turni + informazioni personali -->
+    <!-- OGGI: consultazione delle squadre importate dal foglio -->
     <section id="view-oggi" class="view active">
       <div class="screen-heading screen-heading-home">
         <div>
@@ -1969,7 +1973,7 @@
           <div class="day-readout-sub" id="selectedDateTag">—</div>
         </div>
         <div class="day-selector-actions">
-          <button class="text-action" onclick="jumpToRealToday()">Vai a oggi</button>
+          <button class="text-action" onclick="jumpToRealToday('oggi')">Vai a oggi</button>
           <button class="day-arrow" onclick="changeDay(1)" aria-label="Giorno successivo">›</button>
         </div>
       </div>
@@ -2019,6 +2023,31 @@
           </article>
         </div>
       </section>
+    </section>
+
+    <!-- IL MIO TURNO: informazioni personali e azioni operative, separate dalle squadre della giornata -->
+    <section id="view-mio-turno" class="view">
+      <div class="screen-heading screen-heading-home">
+        <div>
+          <div class="screen-kicker"><span class="kicker-dot"></span> IL TUO PROGRAMMA</div>
+          <h1>Il mio turno<span class="heading-period">.</span></h1>
+          <p>Il tuo orario, i colleghi del tuo turno, il rischio di prolungamento e le modifiche della giornata in un’unica sezione.</p>
+        </div>
+        <div class="source-indicator" id="myTurnSourceBadge"><span class="source-indicator-dot"></span><span id="myTurnSourceText">Turni non sincronizzati</span></div>
+      </div>
+
+      <div class="day-selector my-turn-day-selector">
+        <button class="day-arrow" onclick="changeDay(-1)" aria-label="Giorno precedente">‹</button>
+        <div class="day-readout">
+          <div class="day-readout-title" id="myTurnDateFull">—</div>
+          <div class="day-readout-sub" id="myTurnDateTag">—</div>
+        </div>
+        <div class="day-selector-actions">
+          <button class="text-action" onclick="jumpToRealToday('mio-turno')">Vai a oggi</button>
+          <button class="day-arrow" onclick="changeDay(1)" aria-label="Giorno successivo">›</button>
+        </div>
+      </div>
+
 
       <div class="today-dashboard-grid">
         <div class="panel today-focus">
@@ -2326,6 +2355,9 @@
     <button class="dock-btn active" data-tab="oggi" onclick="switchTab('oggi')">
       <span class="dock-icon" aria-hidden="true">⌂</span><span>Oggi</span>
     </button>
+    <button class="dock-btn" data-tab="mio-turno" onclick="switchTab('mio-turno')" title="Il mio turno">
+      <span class="dock-icon" aria-hidden="true">◷</span><span>Il mio turno</span>
+    </button>
     <button class="dock-btn" data-tab="calendario" onclick="switchTab('calendario')">
       <span class="dock-icon" aria-hidden="true">▦</span><span>Calendario</span>
     </button>
@@ -2612,8 +2644,9 @@
     }
 
     function switchTab(tabName) {
-      // Compatibilità con i vecchi collegamenti interni: le squadre ora sono dentro Oggi.
+      // Compatibilità con i vecchi collegamenti interni.
       if (tabName === "squadra") tabName = "oggi";
+      if (tabName === "turno" || tabName === "il-mio-turno") tabName = "mio-turno";
       document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
       document.querySelectorAll(".dock-btn").forEach(b => b.classList.remove("active"));
       const targetView = document.getElementById("view-" + tabName);
@@ -2621,7 +2654,7 @@
       if (!targetView) return;
       targetView.classList.add("active");
       if (targetButton) targetButton.classList.add("active");
-      if (tabName === "oggi") { renderDayView(); renderTeamView(); }
+      if (tabName === "oggi" || tabName === "mio-turno") { renderDayView(); renderTeamView(); }
       if (tabName === "calendario") renderCalendar();
       if (tabName === "riepilogo") renderSummary();
     }
@@ -2653,13 +2686,13 @@
       renderTeamView();
     }
 
-    function jumpToRealToday() {
+    function jumpToRealToday(targetTab) {
       const now = new Date();
       viewYear = now.getFullYear();
       viewMonth = now.getMonth();
       selectedDay = now.getDate();
       renderAll();
-      switchTab("oggi");
+      switchTab(targetTab || "oggi");
     }
 
     function getPayCycleDates(endY, endM) {
@@ -2723,10 +2756,17 @@
       const dateObj = new Date(viewYear, viewMonth, selectedDay);
       const dowName = DOW_NAMES[dateObj.getDay()];
       const dateLabel = `${dowName} ${selectedDay} ${MONTH_NAMES[viewMonth]}`;
-      document.getElementById("selectedDateFull").textContent = dateLabel;
       const now = new Date();
       const isToday = (now.getFullYear() === viewYear && now.getMonth() === viewMonth && now.getDate() === selectedDay);
-      document.getElementById("selectedDateTag").textContent = isToday ? "OGGI · DATA CORRENTE" : `${viewYear} · GIORNO ${selectedDay} DI ${daysInMonth(viewYear, viewMonth)}`;
+      const dateTag = isToday ? "OGGI · DATA CORRENTE" : `${viewYear} · GIORNO ${selectedDay} DI ${daysInMonth(viewYear, viewMonth)}`;
+      ["selectedDateFull", "myTurnDateFull"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = dateLabel;
+      });
+      ["selectedDateTag", "myTurnDateTag"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = dateTag;
+      });
 
       const meta = SHIFT_META[dData.shift] || SHIFT_META[""];
       const hero = document.getElementById("shiftHeroBox");
@@ -2774,17 +2814,22 @@
       document.getElementById("squadDateTag").textContent = isToday ? "ELENCO DELLA GIORNATA · OGGI" : "ELENCO DELLA GIORNATA SELEZIONATA";
       const sourceText = document.getElementById("todaySourceText");
       const sourceBadge = document.getElementById("todaySourceBadge");
-      if (sourceText && sourceBadge) {
+      const myTurnSourceText = document.getElementById("myTurnSourceText");
+      const myTurnSourceBadge = document.getElementById("myTurnSourceBadge");
+      const updateSourceBadge = (textEl, badgeEl) => {
+        if (!textEl || !badgeEl) return;
         if (sheetConfig.lastSync) {
-          sourceText.textContent = "Foglio sincronizzato";
-          sourceBadge.classList.add("is-connected");
-          sourceBadge.title = "Ultimo aggiornamento: " + sheetConfig.lastSync;
+          textEl.textContent = "Foglio sincronizzato";
+          badgeEl.classList.add("is-connected");
+          badgeEl.title = "Ultimo aggiornamento: " + sheetConfig.lastSync;
         } else {
-          sourceText.textContent = sheetConfig.url ? "Foglio collegato · da sincronizzare" : "Collega il foglio turni";
-          sourceBadge.classList.remove("is-connected");
-          sourceBadge.title = sheetConfig.url ? "Premi Aggiorna dal foglio per leggere le ultime modifiche" : "Apri Gestione e dati e collega il Google Sheet";
+          textEl.textContent = sheetConfig.url ? "Foglio collegato · da sincronizzare" : "Collega il foglio turni";
+          badgeEl.classList.remove("is-connected");
+          badgeEl.title = sheetConfig.url ? "Premi Aggiorna dal foglio per leggere le ultime modifiche" : "Apri Gestione e dati e collega il Google Sheet";
         }
-      }
+      };
+      updateSourceBadge(sourceText, sourceBadge);
+      updateSourceBadge(myTurnSourceText, myTurnSourceBadge);
 
       const configs = [
         { shift: "M2", prefix: "M2", card: "rosterCardM2", input: "rosterM2Input", preview: "rosterM2Preview", count: "rosterM2Count", status: "rosterM2Status", defaultStatus: "TURNO MATTUTINO" },
@@ -2798,9 +2843,9 @@
         document.getElementById(cfg.preview).innerHTML = names.length
           ? names.map(name => `<span class="roster-person-chip">${escapeHTML(name)}</span>`).join("")
           : `<span class="roster-empty-note">Nessun collega trovato nel foglio per questa fascia.</span>`;
-        const current = dData.shift === cfg.shift;
-        document.getElementById(cfg.card).classList.toggle("is-current", current);
-        document.getElementById(cfg.status).textContent = current ? "IL TUO TURNO" : cfg.defaultStatus;
+        // Oggi resta una vista delle squadre: nessuna informazione personale viene mostrata qui.
+        document.getElementById(cfg.card).classList.remove("is-current");
+        document.getElementById(cfg.status).textContent = cfg.defaultStatus;
       });
     }
 
